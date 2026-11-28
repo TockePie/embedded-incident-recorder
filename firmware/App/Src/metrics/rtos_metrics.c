@@ -246,3 +246,165 @@ bool RtosMetrics_TraceGet(uint32_t index, RtosMetrics_TraceEntry_t *entry) {
 	*entry = s_trace[index];
 	return true;
 }
+
+const char* RtosMetrics_LockName(RtosMetrics_LockId_t id) {
+	switch (id) {
+	case RTOS_LOCK_FLASH:
+		return "flash";
+	case RTOS_LOCK_DIAG_UART:
+		return "diag_uart";
+	case RTOS_LOCK_STATE:
+		return "state";
+	default:
+		return "?";
+	}
+}
+
+#if (METRICS_RTOS_LOCK_STATS != 0U)
+
+#define RTOS_METRICS_LOCK_TASK_SLOTS 8U
+
+typedef struct {
+	TaskHandle_t task;
+	RtosMetrics_LockTimeStats_t wait[RTOS_LOCK_COUNT];
+} RtosMetrics_LockTaskSlot_t;
+
+static RtosMetrics_LockTaskSlot_t s_lock_tasks[RTOS_METRICS_LOCK_TASK_SLOTS];
+static uint32_t s_lock_task_count;
+static RtosMetrics_LockTimeStats_t s_lock_hold[RTOS_LOCK_COUNT];
+/* depth and acquire stamp are touched only by the current owner of the lock */
+static uint32_t s_lock_depth[RTOS_LOCK_COUNT];
+static uint32_t s_lock_acquired_stamp[RTOS_LOCK_COUNT];
+
+static void RtosMetrics_LockTimeAccumulate(RtosMetrics_LockTimeStats_t *stats,
+		uint32_t cycles) {
+	if (cycles > stats->max_cycles) {
+		stats->max_cycles = cycles;
+	}
+	stats->total_cycles += (uint64_t) cycles;
+	if (stats->count < UINT32_MAX) {
+		stats->count++;
+	}
+}
+
+uint32_t RtosMetrics_LockRequest(void) {
+	return DWT->CYCCNT;
+}
+
+void RtosMetrics_LockAcquired(RtosMetrics_LockId_t id, uint32_t request_stamp) {
+	const uint32_t now = DWT->CYCCNT;
+	TaskHandle_t self;
+	uint32_t primask;
+	uint32_t i;
+
+	if ((uint32_t) id >= (uint32_t) RTOS_LOCK_COUNT) {
+		return;
+	}
+
+	s_lock_depth[id]++;
+	if (s_lock_depth[id] != 1U) {
+		return; /* recursive take by the owner: no wait, not counted */
+	}
+	s_lock_acquired_stamp[id] = now;
+
+	self = xTaskGetCurrentTaskHandle();
+	if (self == NULL) {
+		return;
+	}
+
+	primask = __get_PRIMASK();
+	__disable_irq();
+	for (i = 0U; i < s_lock_task_count; ++i) {
+		if (s_lock_tasks[i].task == self) {
+			break;
+		}
+	}
+	if ((i == s_lock_task_count) && (s_lock_task_count < RTOS_METRICS_LOCK_TASK_SLOTS)) {
+		s_lock_tasks[i].task = self;
+		s_lock_task_count++;
+	}
+	if (i < s_lock_task_count) {
+		RtosMetrics_LockTimeAccumulate(&s_lock_tasks[i].wait[id],
+				(uint32_t) (now - request_stamp));
+	}
+	__set_PRIMASK(primask);
+}
+
+void RtosMetrics_LockReleasing(RtosMetrics_LockId_t id) {
+	uint32_t hold;
+	uint32_t primask;
+
+	if (((uint32_t) id >= (uint32_t) RTOS_LOCK_COUNT) || (s_lock_depth[id] == 0U)) {
+		return; /* released something that was not counted as taken */
+	}
+
+	s_lock_depth[id]--;
+	if (s_lock_depth[id] != 0U) {
+		return;
+	}
+
+	hold = (uint32_t) (DWT->CYCCNT - s_lock_acquired_stamp[id]);
+	primask = __get_PRIMASK();
+	__disable_irq();
+	RtosMetrics_LockTimeAccumulate(&s_lock_hold[id], hold);
+	__set_PRIMASK(primask);
+}
+
+void RtosMetrics_LockHoldGet(RtosMetrics_LockId_t id,
+		RtosMetrics_LockTimeStats_t *hold) {
+	uint32_t primask;
+
+	if ((hold == NULL) || ((uint32_t) id >= (uint32_t) RTOS_LOCK_COUNT)) {
+		return;
+	}
+
+	primask = __get_PRIMASK();
+	__disable_irq();
+	*hold = s_lock_hold[id];
+	__set_PRIMASK(primask);
+}
+
+uint32_t RtosMetrics_LockWaitersGet(RtosMetrics_LockId_t id,
+		RtosMetrics_LockWaiter_t *out, uint32_t max_waiters) {
+	uint32_t stored = 0U;
+	uint32_t i;
+	uint32_t primask;
+
+	if ((out == NULL) || ((uint32_t) id >= (uint32_t) RTOS_LOCK_COUNT)) {
+		return 0U;
+	}
+
+	primask = __get_PRIMASK();
+	__disable_irq();
+	for (i = 0U; (i < s_lock_task_count) && (stored < max_waiters); ++i) {
+		if (s_lock_tasks[i].wait[id].count != 0U) {
+			out[stored].wait = s_lock_tasks[i].wait[id];
+			(void) strncpy(out[stored].task, pcTaskGetName(s_lock_tasks[i].task),
+					RTOS_METRICS_NAME_LEN - 1U);
+			out[stored].task[RTOS_METRICS_NAME_LEN - 1U] = '\0';
+			stored++;
+		}
+	}
+	__set_PRIMASK(primask);
+	return stored;
+}
+
+#else /* METRICS_RTOS_LOCK_STATS == 0 */
+
+void RtosMetrics_LockHoldGet(RtosMetrics_LockId_t id,
+		RtosMetrics_LockTimeStats_t *hold) {
+	(void) id;
+	if (hold != NULL) {
+		(void) memset(hold, 0, sizeof(*hold));
+	}
+}
+
+uint32_t RtosMetrics_LockWaitersGet(RtosMetrics_LockId_t id,
+		RtosMetrics_LockWaiter_t *out, uint32_t max_waiters) {
+	(void) id;
+	(void) out;
+	(void) max_waiters;
+	return 0U;
+}
+
+#endif

@@ -22,6 +22,10 @@
 /* 1: обгортка над SysTick_Handler, що міряє тривалість обробника тіка. */
 #define METRICS_RTOS_TICK_PROBE 1U
 
+/* 1: статистика очікування й утримання спільних замків (flash, діагностичний
+ * UART, стан) у RtosSync_*. 0: виклики зникають, пам'ять не займається. */
+#define METRICS_RTOS_LOCK_STATS 1U
+
 /* Кільцевий буфер хронології перемикань задач (8 байтів на запис). */
 #define METRICS_RTOS_TRACE_CAPACITY 256U
 

@@ -899,7 +899,7 @@ static void Cli_PrintHelp(void) {
 					" metrics imu [reset] - IMU sample interval, missed samples, first-sample time\r\n"
 					" memory - show Flash/RAM/heap/stack usage\r\n"
 					" memory test - run memory metrics self-test\r\n"
-					" rtos tasks|stacks|heap|cost - FreeRTOS CPU time, stacks, OS heap, tick/switch cost (alias: tasks)\r\n"
+					" rtos tasks|stacks|heap|cost|locks - FreeRTOS CPU time, stacks, OS heap, tick/switch cost, lock wait/hold (alias: tasks)\r\n"
 					" rtos trace start|stop|dump [from] - task switch timeline\r\n"
 					" config - show Cargo/Site profiles and storage status\r\n"
 					" config mode cargo|site\r\n"
@@ -1133,7 +1133,6 @@ static void Cli_PrintMetricsImu(void) {
 			(unsigned long) Metrics_DwtAnomalyCountGet());
 }
 
-/* ---------- Lab 4: FreeRTOS metrics ---------- */
 static void Cli_PrintRtosTasks(void) {
 	RtosMetrics_TaskInfo_t tasks[METRICS_RTOS_MAX_TASKS];
 	uint64_t total_cycles = 0ULL;
@@ -1214,6 +1213,8 @@ static void Cli_PrintRtosCost(void) {
 	uint32_t gap_avg = 0U;
 	uint32_t tick_period_cycles;
 	uint32_t overhead_ppm = 0U;
+	char tick_total_text[21];
+	char gap_total_text[21];
 
 	RtosMetrics_TickStatsGet(&tick);
 	RtosMetrics_SwitchStatsGet(&gap, &switches);
@@ -1223,6 +1224,8 @@ static void Cli_PrintRtosCost(void) {
 	if (gap.count != 0U) {
 		gap_avg = (uint32_t) (gap.total_cycles / gap.count);
 	}
+	Cli_U64ToString(tick.total_cycles, tick_total_text);
+	Cli_U64ToString(gap.total_cycles, gap_total_text);
 	tick_period_cycles = SystemCoreClock / (uint32_t) configTICK_RATE_HZ;
 	if (tick_period_cycles != 0U) {
 		overhead_ppm = (uint32_t) (((uint64_t) tick_avg * 1000000ULL)
@@ -1231,14 +1234,51 @@ static void Cli_PrintRtosCost(void) {
 
 	Cli_Printf("[RTOS] CLOCK core_hz=%lu tick_hz=%lu\r\n",
 			(unsigned long) SystemCoreClock, (unsigned long) configTICK_RATE_HZ);
-	Cli_Printf("[RTOS] TICK n=%lu min_cycles=%lu avg_cycles=%lu max_cycles=%lu overhead_ppm=%lu\r\n",
+	Cli_Printf("[RTOS] TICK n=%lu min_cycles=%lu avg_cycles=%lu max_cycles=%lu total_cycles=%s overhead_ppm=%lu\r\n",
 			(unsigned long) tick.count, (unsigned long) tick.min_cycles,
 			(unsigned long) tick_avg, (unsigned long) tick.max_cycles,
-			(unsigned long) overhead_ppm);
-	Cli_Printf("[RTOS] SWITCH n=%lu gap_min_cycles=%lu gap_avg_cycles=%lu gap_max_cycles=%lu\r\n",
+			tick_total_text, (unsigned long) overhead_ppm);
+	Cli_Printf("[RTOS] SWITCH n=%lu gap_min_cycles=%lu gap_avg_cycles=%lu gap_max_cycles=%lu gap_total_cycles=%s\r\n",
 			(unsigned long) switches, (unsigned long) gap.min_cycles,
-			(unsigned long) gap_avg, (unsigned long) gap.max_cycles);
+			(unsigned long) gap_avg, (unsigned long) gap.max_cycles,
+			gap_total_text);
 	Cli_TxWrite("[RTOS] TICK = xPortSysTickHandler only (no exception entry/exit). SWITCH gap = vTaskSwitchContext only (no PendSV register save/restore).\r\n");
+}
+
+static void Cli_PrintRtosLocks(void) {
+	uint32_t id;
+
+	for (id = 0U; id < (uint32_t) RTOS_LOCK_COUNT; ++id) {
+		RtosMetrics_LockTimeStats_t hold;
+		RtosMetrics_LockWaiter_t waiters[8];
+		const char *name = RtosMetrics_LockName((RtosMetrics_LockId_t) id);
+		uint32_t count;
+		uint32_t i;
+		char max_text[21];
+		char avg_text[21];
+
+		RtosMetrics_LockHoldGet((RtosMetrics_LockId_t) id, &hold);
+		Cli_U64ToString(Metrics_CyclesToUs((uint64_t) hold.max_cycles), max_text);
+		Cli_U64ToString((hold.count != 0U) ?
+				Metrics_CyclesToUs(hold.total_cycles / hold.count) : 0ULL, avg_text);
+		Cli_Printf("[RTOS] LOCK name=%s holds=%lu hold_max_us=%s hold_avg_us=%s\r\n",
+				name, (unsigned long) hold.count, max_text, avg_text);
+
+		count = RtosMetrics_LockWaitersGet((RtosMetrics_LockId_t) id, waiters, 8U);
+		for (i = 0U; i < count; ++i) {
+			char wait_max_text[21];
+			char wait_avg_text[21];
+
+			Cli_U64ToString(Metrics_CyclesToUs((uint64_t) waiters[i].wait.max_cycles),
+					wait_max_text);
+			Cli_U64ToString(Metrics_CyclesToUs(waiters[i].wait.total_cycles
+					/ waiters[i].wait.count), wait_avg_text);
+			Cli_Printf("[RTOS] LOCK_WAIT lock=%s task=%s n=%lu max_wait_us=%s avg_wait_us=%s\r\n",
+					name, waiters[i].task, (unsigned long) waiters[i].wait.count,
+					wait_max_text, wait_avg_text);
+		}
+	}
+	Cli_TxWrite("[RTOS] wait = time from asking for the lock to getting it (inversion shows here); hold = time the owner keeps it.\r\n");
 }
 
 static void Cli_PrintRtosTraceDump(uint32_t from) {
@@ -1328,11 +1368,13 @@ static void Cli_HandleRtos(char *arguments) {
 		Cli_PrintRtosHeap();
 	} else if (strcmp(arguments, "cost") == 0) {
 		Cli_PrintRtosCost();
+	} else if (strcmp(arguments, "locks") == 0) {
+		Cli_PrintRtosLocks();
 	} else if ((strncmp(arguments, "trace", 5) == 0)
 			&& ((arguments[5] == '\0') || (isspace((unsigned char) arguments[5]) != 0))) {
 		Cli_HandleRtosTrace(&arguments[5]);
 	} else {
-		Cli_TxWrite("Usage: rtos tasks|stacks|heap|cost|trace start|stop|dump [from]\r\n");
+		Cli_TxWrite("Usage: rtos tasks|stacks|heap|cost|locks|trace start|stop|dump [from]\r\n");
 	}
 }
 

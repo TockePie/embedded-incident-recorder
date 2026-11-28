@@ -83,6 +83,49 @@ uint32_t RtosMetrics_TraceCount(void);
 uint32_t RtosMetrics_TraceDropped(void);
 bool RtosMetrics_TraceGet(uint32_t index, RtosMetrics_TraceEntry_t *entry);
 
+/* ---- Lock statistics: how long tasks wait for, and hold, the shared locks ----
+ * Used by RtosSync_Lock*()/Unlock*() (rtos_sync.c). Wait time of a task is
+ * the time between asking for the lock and getting it (priority inversion
+ * shows up here); hold time is how long the owner keeps it. Only the outermost
+ * take of a recursive lock is counted. Values are DWT cycles. */
+typedef enum {
+	RTOS_LOCK_FLASH = 0,
+	RTOS_LOCK_DIAG_UART,
+	RTOS_LOCK_STATE,
+	RTOS_LOCK_COUNT
+} RtosMetrics_LockId_t;
+
+typedef struct {
+	uint32_t count;
+	uint32_t max_cycles;
+	uint64_t total_cycles;
+} RtosMetrics_LockTimeStats_t;
+
+typedef struct {
+	char task[RTOS_METRICS_NAME_LEN];
+	RtosMetrics_LockTimeStats_t wait;
+} RtosMetrics_LockWaiter_t;
+
+#if (METRICS_RTOS_LOCK_STATS != 0U)
+/** Call right before xSemaphoreTake*(); returns a time stamp. */
+uint32_t RtosMetrics_LockRequest(void);
+/** Call right after the take succeeded. */
+void RtosMetrics_LockAcquired(RtosMetrics_LockId_t id, uint32_t request_stamp);
+/** Call right before xSemaphoreGive*(). */
+void RtosMetrics_LockReleasing(RtosMetrics_LockId_t id);
+#else
+#define RtosMetrics_LockRequest() (0U)
+#define RtosMetrics_LockAcquired(id, stamp) ((void) (id), (void) (stamp))
+#define RtosMetrics_LockReleasing(id) ((void) (id))
+#endif
+
+const char* RtosMetrics_LockName(RtosMetrics_LockId_t id);
+void RtosMetrics_LockHoldGet(RtosMetrics_LockId_t id,
+		RtosMetrics_LockTimeStats_t *hold);
+/** Tasks that waited for this lock at least once. Returns how many were stored. */
+uint32_t RtosMetrics_LockWaitersGet(RtosMetrics_LockId_t id,
+		RtosMetrics_LockWaiter_t *out, uint32_t max_waiters);
+
 #ifdef __cplusplus
 }
 #endif

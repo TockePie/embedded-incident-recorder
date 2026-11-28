@@ -4,6 +4,8 @@
 #include "semphr.h"
 #include "task.h"
 
+#include "metrics/rtos_metrics.h"
+
 static SemaphoreHandle_t s_flash_mutex = NULL;
 static SemaphoreHandle_t s_uart_mutex  = NULL;
 static SemaphoreHandle_t s_state_mutex = NULL;
@@ -28,13 +30,16 @@ bool RtosSync_Init(void)
 void RtosSync_LockFlash(void)
 {
     if ((s_flash_mutex != NULL) && RtosSync_IsSchedulerRunning()) {
+        const uint32_t request_stamp = RtosMetrics_LockRequest();
         (void)xSemaphoreTakeRecursive(s_flash_mutex, portMAX_DELAY);
+        RtosMetrics_LockAcquired(RTOS_LOCK_FLASH, request_stamp);
     }
 }
 
 void RtosSync_UnlockFlash(void)
 {
     if ((s_flash_mutex != NULL) && RtosSync_IsSchedulerRunning()) {
+        RtosMetrics_LockReleasing(RTOS_LOCK_FLASH);
         (void)xSemaphoreGiveRecursive(s_flash_mutex);
     }
 }
@@ -42,13 +47,16 @@ void RtosSync_UnlockFlash(void)
 void RtosSync_LockDiagUart(void)
 {
     if ((s_uart_mutex != NULL) && RtosSync_IsSchedulerRunning()) {
+        const uint32_t request_stamp = RtosMetrics_LockRequest();
         (void)xSemaphoreTakeRecursive(s_uart_mutex, portMAX_DELAY);
+        RtosMetrics_LockAcquired(RTOS_LOCK_DIAG_UART, request_stamp);
     }
 }
 
 void RtosSync_UnlockDiagUart(void)
 {
     if ((s_uart_mutex != NULL) && RtosSync_IsSchedulerRunning()) {
+        RtosMetrics_LockReleasing(RTOS_LOCK_DIAG_UART);
         (void)xSemaphoreGiveRecursive(s_uart_mutex);
     }
 }
@@ -56,13 +64,16 @@ void RtosSync_UnlockDiagUart(void)
 void RtosSync_LockState(void)
 {
     if ((s_state_mutex != NULL) && RtosSync_IsSchedulerRunning()) {
+        const uint32_t request_stamp = RtosMetrics_LockRequest();
         (void)xSemaphoreTakeRecursive(s_state_mutex, portMAX_DELAY);
+        RtosMetrics_LockAcquired(RTOS_LOCK_STATE, request_stamp);
     }
 }
 
 void RtosSync_UnlockState(void)
 {
     if ((s_state_mutex != NULL) && RtosSync_IsSchedulerRunning()) {
+        RtosMetrics_LockReleasing(RTOS_LOCK_STATE);
         (void)xSemaphoreGiveRecursive(s_state_mutex);
     }
 }

@@ -6,6 +6,10 @@
 
 #include "metrics/rtos_metrics.h"
 
+#ifndef RTOS_TEST_FLASH_BINARY_SEM
+#define RTOS_TEST_FLASH_BINARY_SEM 0
+#endif
+
 static SemaphoreHandle_t s_flash_mutex = NULL;
 static SemaphoreHandle_t s_uart_mutex  = NULL;
 static SemaphoreHandle_t s_state_mutex = NULL;
@@ -19,8 +23,15 @@ static bool RtosSync_IsSchedulerRunning(void)
 
 bool RtosSync_Init(void)
 {
+    #if (RTOS_TEST_FLASH_BINARY_SEM != 0)
+    s_flash_mutex = xSemaphoreCreateBinary();
+    if (s_flash_mutex != NULL) {
+        (void)xSemaphoreGive(s_flash_mutex);
+    }
+    #else
     /* Рекурсивні м'ютекси безпечні, навіть якщо одна задача візьме замок двічі */
     s_flash_mutex = xSemaphoreCreateRecursiveMutex();
+    #endif
     s_uart_mutex  = xSemaphoreCreateRecursiveMutex();
     s_state_mutex = xSemaphoreCreateRecursiveMutex();
 
@@ -31,7 +42,11 @@ void RtosSync_LockFlash(void)
 {
     if ((s_flash_mutex != NULL) && RtosSync_IsSchedulerRunning()) {
         const uint32_t request_stamp = RtosMetrics_LockRequest();
+        #if (RTOS_TEST_FLASH_BINARY_SEM != 0)
+        (void)xSemaphoreTake(s_flash_mutex, portMAX_DELAY);
+        #else
         (void)xSemaphoreTakeRecursive(s_flash_mutex, portMAX_DELAY);
+        #endif
         RtosMetrics_LockAcquired(RTOS_LOCK_FLASH, request_stamp);
     }
 }
@@ -40,7 +55,11 @@ void RtosSync_UnlockFlash(void)
 {
     if ((s_flash_mutex != NULL) && RtosSync_IsSchedulerRunning()) {
         RtosMetrics_LockReleasing(RTOS_LOCK_FLASH);
+        #if (RTOS_TEST_FLASH_BINARY_SEM != 0)
+        (void)xSemaphoreGive(s_flash_mutex);
+        #else
         (void)xSemaphoreGiveRecursive(s_flash_mutex);
+        #endif
     }
 }
 
@@ -85,7 +104,11 @@ void RtosSync_RegisterCliTask(void *task_handle)
 
 void RtosSync_WaitCliEvent(uint32_t timeout_ms)
 {
-    (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(timeout_ms));
+    TickType_t ticks = pdMS_TO_TICKS(timeout_ms);
+    if ((timeout_ms > 0U) && (ticks == (TickType_t)0U)) {
+        ticks = (TickType_t)1U;
+    }
+    (void)ulTaskNotifyTake(pdTRUE, ticks);
 }
 
 void RtosSync_NotifyCliFromISR(void)

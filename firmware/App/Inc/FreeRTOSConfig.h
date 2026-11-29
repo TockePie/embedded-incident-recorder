@@ -7,7 +7,9 @@
 
 /* Clock and tick configuration */
 #define configCPU_CLOCK_HZ                  (100000000UL)
-#define configTICK_RATE_HZ                  (1000U)
+#ifndef configTICK_RATE_HZ
+#define configTICK_RATE_HZ                ( ( TickType_t ) 1000 )
+#endif
 #define configTICK_TYPE_WIDTH_IN_BITS       TICK_TYPE_WIDTH_32_BITS
 
 /* Scheduler */
@@ -22,13 +24,17 @@
 /* Memory */
 #define configSUPPORT_STATIC_ALLOCATION      0
 #define configSUPPORT_DYNAMIC_ALLOCATION     1
-#define configTOTAL_HEAP_SIZE                (32U * 1024U)
+#ifndef configTOTAL_HEAP_SIZE
+#define configTOTAL_HEAP_SIZE             ( ( size_t ) ( 32U * 1024U ) )
+#endif
 #define configAPPLICATION_ALLOCATED_HEAP     0
 
 /* Hooks */
 #define configUSE_IDLE_HOOK                  0
 #define configUSE_TICK_HOOK                  0
-#define configCHECK_FOR_STACK_OVERFLOW       2
+#ifndef configCHECK_FOR_STACK_OVERFLOW
+#define configCHECK_FOR_STACK_OVERFLOW    2
+#endif
 #define configUSE_MALLOC_FAILED_HOOK         1
 
 /* Synchronization and communication */

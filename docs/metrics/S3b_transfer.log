@@ -1,0 +1,30 @@
+Incident Recorder Host Tool — type 'help' for commands; 'exit' to quit.
+[host] connected: /dev/ttyUSB0 @ 115200
+irhost> [STATUS] state=DISARMED startup=PASS uptime_ms=1192532
+[STATUS] config_mode=CARGO sealed=0 generation=12 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+irhost> [PHOTO TEST] metadata/CRC format self-test PASS
+irhost> [photos] available=9 skipped=0 index_entries=9; index=incident_photos/photo_index.json
+  id=1 160x120 bytes=38400 CRC32=D9A1D439
+  id=2 160x120 bytes=38400 CRC32=8E1DD9B3
+  id=3 160x120 bytes=38400 CRC32=9FADB591
+  id=4 160x120 bytes=38400 CRC32=55667D15
+  id=5 160x120 bytes=38400 CRC32=FB5E177F
+  id=6 160x120 bytes=38400 CRC32=A944D888
+  id=10 160x120 bytes=38400 CRC32=EF275291
+  id=16 160x120 bytes=38400 CRC32=6192A694
+  id=21 160x120 bytes=38400 CRC32=49E95B14
+irhost> [photo] 1/9 id=1 saved: incident_photos/event_1_160x120.png
+[photo] 2/9 id=2 saved: incident_photos/event_2_160x120.png
+[photo] 3/9 id=3 saved: incident_photos/event_3_160x120.png
+[photo] 4/9 id=4 saved: incident_photos/event_4_160x120.png
+[photo] 5/9 id=5 saved: incident_photos/event_5_160x120.png
+[photo] 6/9 id=6 saved: incident_photos/event_6_160x120.png
+[photo] 7/9 id=10 saved: incident_photos/event_10_160x120.png
+[photo] 8/9 id=16 saved: incident_photos/event_16_160x120.png
+[photo] 9/9 id=21 saved: incident_photos/event_21_160x120.png
+[photo] all complete: 9 photos
+irhost> [STATUS] state=DISARMED startup=PASS uptime_ms=1252527
+[STATUS] config_mode=CARGO sealed=0 generation=12 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+irhost> [host] disconnected

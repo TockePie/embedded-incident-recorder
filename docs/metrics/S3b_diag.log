@@ -1,0 +1,57 @@
+Incident Recorder Host Tool — type 'help' for commands; 'exit' to quit.
+[host] connected: /dev/ttyUSB0 @ 115200
+irhost> [STATUS] state=DISARMED startup=PASS uptime_ms=228249
+[STATUS] config_mode=CARGO sealed=0 generation=12 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+irhost> [JOURNAL] ready=1 free=7796 pending=0
+[JOURNAL] records_returned=10 (newest first; requested=10)
+[JOURNAL RECORD] id=24 type=TEMPERATURE mode=CARGO tick_ms=12024 value=36530 threshold=26000
+[JOURNAL RECORD] id=23 type=SHOCK mode=CARGO tick_ms=9869 value=3239 threshold=2500
+[JOURNAL RECORD] id=22 type=SHOCK mode=CARGO tick_ms=9264 value=3154 threshold=2500
+[JOURNAL RECORD] id=21 type=SHOCK mode=CARGO tick_ms=8709 value=2866 threshold=2500
+[JOURNAL RECORD] id=20 type=SHOCK mode=CARGO tick_ms=5501 value=4049 threshold=2500
+[JOURNAL RECORD] id=19 type=SHOCK mode=CARGO tick_ms=7841 value=8787 threshold=2500
+[JOURNAL RECORD] id=18 type=SHOCK mode=CARGO tick_ms=6916 value=2586 threshold=2500
+[JOURNAL RECORD] id=17 type=SHOCK mode=CARGO tick_ms=6371 value=6193 threshold=2500
+[JOURNAL RECORD] id=16 type=SHOCK mode=CARGO tick_ms=5831 value=4744 threshold=2500
+[JOURNAL RECORD] id=15 type=SHOCK mode=CARGO tick_ms=7712 value=4406 threshold=2500
+irhost> [PHOTOS] retained_events=10 (newest first)
+[EVENT] id=24 type=TEMPERATURE mode=CARGO tick_ms=12024 value=36530 threshold=26000 photo=NO reason=photo processing was interrupted or not finalized
+[EVENT] id=23 type=SHOCK mode=CARGO tick_ms=9869 value=3239 threshold=2500 photo=NO reason=photo processing was interrupted or not finalized
+[EVENT] id=22 type=SHOCK mode=CARGO tick_ms=9264 value=3154 threshold=2500 photo=NO reason=photo processing was interrupted or not finalized
+[EVENT] id=21 type=SHOCK mode=CARGO tick_ms=8709 value=2866 threshold=2500 photo=YES size=160x120 format=RGB565 bytes=38400 crc32=0x49E95B14
+[EVENT] id=20 type=SHOCK mode=CARGO tick_ms=5501 value=4049 threshold=2500 photo=NO reason=photo processing was interrupted or not finalized
+[EVENT] id=19 type=SHOCK mode=CARGO tick_ms=7841 value=8787 threshold=2500 photo=NO reason=photo processing was interrupted or not finalized
+[EVENT] id=18 type=SHOCK mode=CARGO tick_ms=6916 value=2586 threshold=2500 photo=NO reason=photo processing was interrupted or not finalized
+[EVENT] id=17 type=SHOCK mode=CARGO tick_ms=6371 value=6193 threshold=2500 photo=NO reason=photo processing was interrupted or not finalized
+[EVENT] id=16 type=SHOCK mode=CARGO tick_ms=5831 value=4744 threshold=2500 photo=YES size=160x120 format=RGB565 bytes=38400 crc32=0x6192A694
+[EVENT] id=15 type=SHOCK mode=CARGO tick_ms=7712 value=4406 threshold=2500 photo=NO reason=photo processing was interrupted or not finalized
+irhost> [PHOTO STATUS] storage=READY scanned=1839 occupied=90 free=1830 photos=9 index=9 release_pending=0 next=0x0DA000 io_errors=0
+[PHOTO STATUS] camera=READY mode=160x120 frame_bytes=38400 queue=0 active_event=0
+[PHOTO COUNTERS] observed=0 stored=0 cooldown=0 camera_unavailable=0 capture_failed=0 storage_skipped=0 queue_dropped=0
+irhost> [PHOTO TEST] metadata/CRC format self-test PASS
+irhost> [METRICS] measured_work_load current=32.1% average=32.3% max=39.5% windows=216
+[METRICS] loop count=0 min_us=0 avg_us=0 max_us=0
+[METRICS] button               n=45131 min_us=1 avg_us=1 max_us=3 jitter_n=45130 jitter_min=-4972 jitter_avg=0 jitter_max=18937 missed=7
+[METRICS] state_manager        n=45131 min_us=1 avg_us=1 max_us=3 jitter_n=45130 jitter_min=-4972 jitter_avg=0 jitter_max=18940 missed=7
+[METRICS] led                  n=22566 min_us=10 avg_us=10 max_us=276 jitter_n=22565 jitter_min=-9972 jitter_avg=0 jitter_max=19078 missed=2
+[METRICS] cli                  n=45351 min_us=11 avg_us=13 max_us=21428 jitter_n=45351 jitter_min=-4962 jitter_avg=-24 jitter_max=16440 missed=8
+[METRICS] config               n=45131 min_us=2 avg_us=2 max_us=3 jitter_n=45130 jitter_min=-4959 jitter_avg=0 jitter_max=19028 missed=7
+[METRICS] journal              n=45131 min_us=5 avg_us=17 max_us=9369 jitter_n=45130 jitter_min=-4959 jitter_avg=0 jitter_max=19030 missed=7
+[METRICS] health_monitor       n=2257 min_us=6 avg_us=79 max_us=19922 jitter_n=2256 jitter_min=-5898 jitter_avg=0 jitter_max=5897 missed=0
+[METRICS] foreground_camera    n=112827 min_us=1 avg_us=1 max_us=5 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] foreground_imu       n=45132 min_us=2 avg_us=1566 max_us=5675 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] foreground_detector  n=45131 min_us=1 avg_us=1 max_us=3 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] load sums measured work regions; it is not full hardware CPU utilization.
+irhost> [RTOS] TASKS count=9 core_hz=100000000 total_cycles=22605197683 sum_task_cycles=22605122831
+[RTOS] TASK name=CliTask num=5 prio=2 state=X run_cycles=154951178 run_us=1549511 share=0.6%
+[RTOS] TASK name=IDLE num=8 prio=0 state=R run_cycles=14554944284 run_us=145549442 share=64.3%
+[RTOS] TASK name=CameraTask num=4 prio=2 state=B run_cycles=147028211 run_us=1470282 share=0.6%
+[RTOS] TASK name=ImuTask num=1 prio=5 state=B run_cycles=7283786331 run_us=72837863 share=32.2%
+[RTOS] TASK name=ControlTask num=2 prio=4 state=B run_cycles=134365055 run_us=1343650 share=0.5%
+[RTOS] TASK name=StorageTask num=3 prio=3 state=B run_cycles=245594967 run_us=2455949 share=1.0%
+[RTOS] TASK name=LedTask num=6 prio=1 state=B run_cycles=63231858 run_us=632318 share=0.2%
+[RTOS] TASK name=HealthTask num=7 prio=1 state=B run_cycles=21219846 run_us=212198 share=0.0%
+[RTOS] TASK name=Tmr Svc num=9 prio=2 state=B run_cycles=1101 run_us=11 share=0.0%
+[RTOS] share is the part of the summed task CPU time (IDLE = free CPU); take two snapshots and subtract them for one scenario.
+irhost> [host] disconnected

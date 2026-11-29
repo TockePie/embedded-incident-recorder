@@ -1,0 +1,103 @@
+Incident Recorder Host Tool — type 'help' for commands; 'exit' to quit.
+[host] connected: /dev/ttyUSB0 @ 115200
+irhost> [RTOS] trace stopped: 256 entries.
+irhost> [RTOS] TRACE n=256 dropped=1 core_hz=100000000
+[RTOS] SWITCH_IN idx=0 cycles=2628142159 task=5 name=CliTask
+[RTOS] SWITCH_IN idx=1 cycles=2628145611 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=2 cycles=2628210692 task=1 name=ImuTask
+[RTOS] SWITCH_IN idx=3 cycles=2628371282 task=2 name=ControlTask
+[RTOS] SWITCH_IN idx=4 cycles=2628374411 task=3 name=StorageTask
+[RTOS] SWITCH_IN idx=5 cycles=2628378706 task=4 name=CameraTask
+[RTOS] SWITCH_IN idx=6 cycles=2628380040 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=7 cycles=2628510671 task=4 name=CameraTask
+[RTOS] SWITCH_IN idx=8 cycles=2628512016 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=9 cycles=2628610692 task=5 name=CliTask
+[RTOS] SWITCH_IN idx=10 cycles=2628614007 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=11 cycles=2628710786 task=1 name=ImuTask
+[RTOS] SWITCH_IN idx=12 cycles=2628871398 task=2 name=ControlTask
+[RTOS] SWITCH_IN idx=13 cycles=2628874370 task=3 name=StorageTask
+[RTOS] SWITCH_IN idx=14 cycles=2628878688 task=4 name=CameraTask
+[RTOS] SWITCH_IN idx=15 cycles=2628880027 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=16 cycles=2628910785 task=4 name=CameraTask
+[RTOS] SWITCH_IN idx=17 cycles=2628912094 task=6 name=LedTask
+[RTOS] SWITCH_IN idx=18 cycles=2628914923 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=19 cycles=2629110765 task=5 name=CliTask
+[RTOS] SWITCH_IN idx=20 cycles=2629114027 task=4 name=CameraTask
+[RTOS] SWITCH_IN idx=21 cycles=2629115382 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=22 cycles=2629210688 task=1 name=ImuTask
+[RTOS] SWITCH_IN idx=23 cycles=2629371272 task=2 name=ControlTask
+[RTOS] SWITCH_IN idx=24 cycles=2629374267 task=3 name=StorageTask
+[RTOS] SWITCH_IN idx=25 cycles=2629378577 task=4 name=CameraTask
+[RTOS] SWITCH_IN idx=26 cycles=2629379911 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=27 cycles=2629510671 task=4 name=CameraTask
+[RTOS] SWITCH_IN idx=28 cycles=2629512013 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=29 cycles=2629610688 task=5 name=CliTask
+[RTOS] SWITCH_IN idx=30 cycles=2629614010 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=31 cycles=2629710782 task=1 name=ImuTask
+[RTOS] 224 entries remain; run 'rtos trace dump 32' to continue.
+irhost> [STATUS] state=DISARMED startup=PASS uptime_ms=1130383
+[STATUS] config_mode=CARGO sealed=0 generation=12 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+irhost> [METRICS] measured_work_load current=32.0% average=32.1% max=39.5% windows=1089
+[METRICS] loop count=0 min_us=0 avg_us=0 max_us=0
+[METRICS] button               n=225495 min_us=1 avg_us=1 max_us=3 jitter_n=225494 jitter_min=-4972 jitter_avg=0 jitter_max=18937 missed=7
+[METRICS] state_manager        n=225495 min_us=1 avg_us=1 max_us=4 jitter_n=225494 jitter_min=-4972 jitter_avg=0 jitter_max=18940 missed=7
+[METRICS] led                  n=112748 min_us=10 avg_us=10 max_us=276 jitter_n=112747 jitter_min=-9972 jitter_avg=0 jitter_max=19078 missed=2
+[METRICS] cli                  n=225787 min_us=11 avg_us=12 max_us=21428 jitter_n=225787 jitter_min=-4962 jitter_avg=-7 jitter_max=16440 missed=8
+[METRICS] config               n=225495 min_us=2 avg_us=2 max_us=3 jitter_n=225494 jitter_min=-4959 jitter_avg=0 jitter_max=19028 missed=7
+[METRICS] journal              n=225495 min_us=5 avg_us=8 max_us=9369 jitter_n=225494 jitter_min=-4959 jitter_avg=0 jitter_max=19030 missed=7
+[METRICS] health_monitor       n=11275 min_us=6 avg_us=70 max_us=19922 jitter_n=11274 jitter_min=-5898 jitter_avg=0 jitter_max=5897 missed=0
+[METRICS] foreground_camera    n=563737 min_us=1 avg_us=1 max_us=5 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] foreground_imu       n=225495 min_us=2 avg_us=1565 max_us=5675 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] foreground_detector  n=225495 min_us=1 avg_us=1 max_us=3 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] load sums measured work regions; it is not full hardware CPU utilization.
+irhost> [METRICS] events queued=12 dropped=0
+[METRIC_EVENT] t_us=225602998 id=scheduler_missed task=button missed=3
+[METRIC_EVENT] t_us=225603011 id=scheduler_missed task=state_manager missed=3
+[METRIC_EVENT] t_us=225603126 id=scheduler_missed task=config missed=3
+[METRIC_EVENT] t_us=225603139 id=scheduler_missed task=journal missed=3
+[METRIC_EVENT] t_us=225603300 id=scheduler_missed task=cli missed=3
+[METRIC_EVENT] t_us=225603451 id=scheduler_missed task=led missed=1
+[METRIC_EVENT] t_us=225709485 id=scheduler_missed task=button missed=3
+[METRIC_EVENT] t_us=225709498 id=scheduler_missed task=state_manager missed=3
+[METRIC_EVENT] t_us=225709609 id=scheduler_missed task=config missed=3
+[METRIC_EVENT] t_us=225709624 id=scheduler_missed task=journal missed=3
+[METRIC_EVENT] t_us=225709785 id=scheduler_missed task=cli missed=3
+[METRIC_EVENT] t_us=225710033 id=scheduler_missed task=led missed=1
+irhost> [METRICS] imu_sample n=225529 period_ms=5 min_us=4684 avg_us=4999 max_us=34998 missed=9 first_sample_ms=2945
+[METRICS] imu_sample_jitter jitter_min=-316 jitter_avg=-1 jitter_max=29998
+[METRICS] dwt_anomalies=0
+irhost> [RTOS] TASKS count=9 core_hz=100000000 total_cycles=112799644005 sum_task_cycles=112799569205
+[RTOS] TASK name=CliTask num=5 prio=2 state=X run_cycles=744351088 run_us=7443510 share=0.6%
+[RTOS] TASK name=CameraTask num=4 prio=2 state=R run_cycles=729955521 run_us=7299555 share=0.6%
+[RTOS] TASK name=IDLE num=8 prio=0 state=R run_cycles=72966616949 run_us=729666169 share=64.6%
+[RTOS] TASK name=ImuTask num=1 prio=5 state=B run_cycles=36250645727 run_us=362506457 share=32.1%
+[RTOS] TASK name=ControlTask num=2 prio=4 state=B run_cycles=671006511 run_us=6710065 share=0.5%
+[RTOS] TASK name=StorageTask num=3 prio=3 state=B run_cycles=1020611481 run_us=10206114 share=0.9%
+[RTOS] TASK name=LedTask num=6 prio=1 state=B run_cycles=315755466 run_us=3157554 share=0.2%
+[RTOS] TASK name=HealthTask num=7 prio=1 state=B run_cycles=100625361 run_us=1006253 share=0.0%
+[RTOS] TASK name=Tmr Svc num=9 prio=2 state=B run_cycles=1101 run_us=11 share=0.0%
+[RTOS] share is the part of the summed task CPU time (IDLE = free CPU); take two snapshots and subtract them for one scenario.
+irhost> [RTOS] STACK task=CliTask size_words=1024 free_min_words=548 used_max_words=476 used_max_bytes=1904
+[RTOS] STACK task=IDLE size_words=128 free_min_words=115 used_max_words=13 used_max_bytes=52
+[RTOS] STACK task=LedTask size_words=256 free_min_words=199 used_max_words=57 used_max_bytes=228
+[RTOS] STACK task=CameraTask size_words=512 free_min_words=480 used_max_words=32 used_max_bytes=128
+[RTOS] STACK task=ImuTask size_words=512 free_min_words=350 used_max_words=162 used_max_bytes=648
+[RTOS] STACK task=ControlTask size_words=256 free_min_words=208 used_max_words=48 used_max_bytes=192
+[RTOS] STACK task=StorageTask size_words=512 free_min_words=328 used_max_words=184 used_max_bytes=736
+[RTOS] STACK task=HealthTask size_words=256 free_min_words=78 used_max_words=178 used_max_bytes=712
+[RTOS] STACK task=Tmr Svc size_words=256 free_min_words=227 used_max_words=29 used_max_bytes=116
+[RTOS] free_min is the high-water mark since boot; run it after the worst-case scenario. MSP stack: see 'memory'.
+irhost> [RTOS] LOCK name=flash holds=677089 hold_max_us=19377 hold_avg_us=13
+[RTOS] LOCK_WAIT lock=flash task=ImuTask n=225591 max_wait_us=17226 avg_wait_us=2
+[RTOS] LOCK_WAIT lock=flash task=StorageTask n=225591 max_wait_us=6 avg_wait_us=1
+[RTOS] LOCK_WAIT lock=flash task=CliTask n=225908 max_wait_us=29 avg_wait_us=1
+[RTOS] LOCK name=diag_uart holds=5 hold_max_us=12327 hold_avg_us=7866
+[RTOS] LOCK_WAIT lock=diag_uart task=ImuTask n=1 max_wait_us=1 avg_wait_us=1
+[RTOS] LOCK_WAIT lock=diag_uart task=StorageTask n=1 max_wait_us=1 avg_wait_us=1
+[RTOS] LOCK_WAIT lock=diag_uart task=HealthTask n=3 max_wait_us=1 avg_wait_us=1
+[RTOS] LOCK name=state holds=338386 hold_max_us=55 hold_avg_us=2
+[RTOS] LOCK_WAIT lock=state task=ImuTask n=225591 max_wait_us=3 avg_wait_us=1
+[RTOS] LOCK_WAIT lock=state task=LedTask n=112795 max_wait_us=267 avg_wait_us=1
+[RTOS] wait = time from asking for the lock to getting it (inversion shows here); hold = time the owner keeps it.
+irhost> [host] disconnected

@@ -1,0 +1,40 @@
+Incident Recorder Host Tool — type 'help' for commands; 'exit' to quit.
+[host] connected: /dev/ttyUSB0 @ 115200
+irhost> [STATUS] state=FAULT startup=FAIL uptime_ms=43087
+[STATUS] config_mode=CARGO sealed=0 generation=12 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+irhost> [RTOS] LOCK name=flash holds=25720 hold_max_us=7863 hold_avg_us=32
+[RTOS] LOCK_WAIT lock=flash task=ImuTask n=8567 max_wait_us=2936 avg_wait_us=2
+[RTOS] LOCK_WAIT lock=flash task=StorageTask n=8567 max_wait_us=3 avg_wait_us=1
+[RTOS] LOCK_WAIT lock=flash task=CliTask n=8587 max_wait_us=3 avg_wait_us=1
+[RTOS] LOCK name=diag_uart holds=3 hold_max_us=7296 hold_avg_us=6242
+[RTOS] LOCK_WAIT lock=diag_uart task=StorageTask n=1 max_wait_us=1 avg_wait_us=1
+[RTOS] LOCK_WAIT lock=diag_uart task=HealthTask n=2 max_wait_us=1 avg_wait_us=1
+[RTOS] LOCK name=state holds=12851 hold_max_us=5 hold_avg_us=2
+[RTOS] LOCK_WAIT lock=state task=ImuTask n=8567 max_wait_us=3 avg_wait_us=1
+[RTOS] LOCK_WAIT lock=state task=LedTask n=4284 max_wait_us=3 avg_wait_us=1
+[RTOS] wait = time from asking for the lock to getting it (inversion shows here); hold = time the owner keeps it.
+irhost> [RTOS] TASKS count=9 core_hz=100000000 total_cycles=4318241141 sum_task_cycles=4318162421
+[RTOS] TASK name=CliTask num=5 prio=2 state=X run_cycles=28113756 run_us=281137 share=0.6%
+[RTOS] TASK name=IDLE num=8 prio=0 state=R run_cycles=4074854614 run_us=40748546 share=94.3%
+[RTOS] TASK name=CameraTask num=4 prio=2 state=B run_cycles=27743613 run_us=277436 share=0.6%
+[RTOS] TASK name=ImuTask num=1 prio=5 state=B run_cycles=56558952 run_us=565589 share=1.3%
+[RTOS] TASK name=ControlTask num=2 prio=4 state=B run_cycles=25564925 run_us=255649 share=0.5%
+[RTOS] TASK name=StorageTask num=3 prio=3 state=B run_cycles=88571406 run_us=885714 share=2.0%
+[RTOS] TASK name=LedTask num=6 prio=1 state=B run_cycles=11937293 run_us=119372 share=0.2%
+[RTOS] TASK name=HealthTask num=7 prio=1 state=B run_cycles=4816761 run_us=48167 share=0.1%
+[RTOS] TASK name=Tmr Svc num=9 prio=2 state=B run_cycles=1101 run_us=11 share=0.0%
+[RTOS] share is the part of the summed task CPU time (IDLE = free CPU); take two snapshots and subtract them for one scenario.
+irhost> [RTOS] STACK task=CliTask size_words=1024 free_min_words=580 used_max_words=444 used_max_bytes=1776
+[RTOS] STACK task=IDLE size_words=128 free_min_words=115 used_max_words=13 used_max_bytes=52
+[RTOS] STACK task=CameraTask size_words=512 free_min_words=480 used_max_words=32 used_max_bytes=128
+[RTOS] STACK task=ImuTask size_words=512 free_min_words=455 used_max_words=57 used_max_bytes=228
+[RTOS] STACK task=ControlTask size_words=256 free_min_words=208 used_max_words=48 used_max_bytes=192
+[RTOS] STACK task=StorageTask size_words=512 free_min_words=328 used_max_words=184 used_max_bytes=736
+[RTOS] STACK task=LedTask size_words=256 free_min_words=208 used_max_words=48 used_max_bytes=192
+[RTOS] STACK task=HealthTask size_words=256 free_min_words=78 used_max_words=178 used_max_bytes=712
+[RTOS] STACK task=Tmr Svc size_words=256 free_min_words=227 used_max_words=29 used_max_bytes=116
+[RTOS] free_min is the high-water mark since boot; run it after the worst-case scenario. MSP stack: see 'memory'.
+irhost> [METRICS] events queued=1 dropped=0
+[METRIC_EVENT] t_us=9463376 id=scheduler_missed task=cli missed=1
+irhost> [host] disconnected

@@ -1,0 +1,33 @@
+Incident Recorder Host Tool — type 'help' for commands; 'exit' to quit.
+[host] connected: /dev/ttyUSB0 @ 115200
+irhost> Incident Recorder CLI
+ help - show available commands
+ status - show system state and diagnostics
+ metrics - show timing, jitter, missed periods and foreground load
+ metrics events - show and drain the metrics event FIFO
+ metrics imu [reset] - IMU sample interval, missed samples, first-sample time
+ memory - show Flash/RAM/heap/stack usage
+ memory test - run memory metrics self-test
+ rtos tasks|stacks|heap|cost|locks - FreeRTOS CPU time, stacks, OS heap, tick/switch cost, lock wait/hold (alias: tasks)
+ rtos trace start|stop|dump [from] - task switch timeline
+ config - show Cargo/Site profiles and storage status
+ config mode cargo|site
+ config cargo shock <mg>|tilt <deg>|temp <minC> <maxC>
+ config site vibration <mg>|temp <minC> <maxC>
+ Cargo: SHOCK + TILT + TEMPERATURE; Site: VIBRATION + TEMPERATURE
+ journal [1..30] - show newest records (default: 5)
+ journal all - stream the complete retained journal (DISARMED)
+ journal id <sequence> - show one retained event by its persistent ID
+ led test - run the non-blocking incident LED pattern (DISARMED)
+ photos [1..30] - list recent events and photo availability/reason
+ photos list - machine-readable retained-photo metadata
+ photo status - show camera, storage and capture status
+ photo id <event_id> - download one event photo (chunked IRPHOTO4 with ACK/NACK)
+ photo all - download all retained event photos (chunked)
+ photo selftest - run read-only metadata/CRC format test
+ seal <password> / unseal <password> (8..32 chars)
+ erase config|media|all <password>
+Erase confirmation is interactive: answer YES or NO.
+Erase requires DISARMED, SEALED config and password.
+Edits require DISARMED; changes are saved to W25Q64.
+irhost> [host] disconnected

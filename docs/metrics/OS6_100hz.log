@@ -1,0 +1,9 @@
+Incident Recorder Host Tool — type 'help' for commands; 'exit' to quit.
+[error] opened /dev/ttyUSB0, but the STM32 CLI prompt could not be synchronized
+[host] not connected. Use 'ports' to list serial ports and 'connect PORT' to open one.
+irhost> [error] opened /dev/ttyUSB0, but the STM32 CLI prompt could not be synchronized
+irhost> [error] opened /dev/ttyUSB0, but the STM32 CLI prompt could not be synchronized
+irhost> [error] opened /dev/ttyUSB0, but the STM32 CLI prompt could not be synchronized
+irhost> [error] opened /dev/ttyUSB0, but the STM32 CLI prompt could not be synchronized
+irhost> [error] opened /dev/ttyUSB0, but the STM32 CLI prompt could not be synchronized
+irhost> 

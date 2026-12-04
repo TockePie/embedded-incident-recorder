@@ -28,6 +28,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "app/app.h"
+#include "app/rtos_tasks.h"
 #include "metrics/metrics.h"
 #include "metrics/memory_metrics.h"
 #include "metrics/metrics_config.h"
@@ -66,7 +67,12 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+#define APP_MAIN_TASK_STACK_SIZE    1024U
+#define APP_MAIN_TASK_PRIORITY      (tskIDLE_PRIORITY + 1U)
 
+#define LED_TASK_STACK_SIZE         256U
+#define LED_TASK_PRIORITY           (tskIDLE_PRIORITY + 2U)
+#define LED_TASK_PERIOD_MS          10U
 /* USER CODE END 0 */
 
 /**
@@ -122,20 +128,14 @@ int main(void) {
 #endif
 	/* USER CODE END 2 */
 
-	/* Keep the cooperative application loop running continuously. */
 	/* USER CODE BEGIN WHILE */
-	while (1) {
-		/* Measure one complete cooperative super-loop iteration. */
-		Metrics_LoopBegin();
-		/* Advance camera capture, sensor processing, and scheduled services. */
-		App_RunOnce();
-		Metrics_LoopEnd();
-		/* Extend the 32-bit DWT counter before it can wrap. */
-		Metrics_Poll();
-		/* USER CODE END WHILE */
-
-		/* USER CODE BEGIN 3 */
+	if (!RtosTasks_Start()) {
+		Error_Handler();
 	}
+	/* USER CODE END WHILE */
+
+	/* USER CODE BEGIN 3 */
+
 	/* USER CODE END 3 */
 }
 

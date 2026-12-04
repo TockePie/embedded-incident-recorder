@@ -1,0 +1,38 @@
+Incident Recorder Host Tool — type 'help' for commands; 'exit' to quit.
+[host] connected: /dev/ttyUSB0 @ 115200
+irhost> [STATUS] state=FAULT startup=FAIL uptime_ms=156286
+[STATUS] config_mode=CARGO sealed=0 generation=12 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+irhost> ERR: unknown command. Type 'help'.
+irhost> [METRICS] measured_work_load current=0.7% average=1.1% max=7.5% windows=152
+[METRICS] loop count=0 min_us=0 avg_us=0 max_us=0
+[METRICS] button               n=31200 min_us=1 avg_us=1 max_us=3 jitter_n=31199 jitter_min=-2936 jitter_avg=0 jitter_max=2935 missed=0
+[METRICS] state_manager        n=31200 min_us=1 avg_us=1 max_us=3 jitter_n=31199 jitter_min=-2936 jitter_avg=0 jitter_max=2935 missed=0
+[METRICS] led                  n=15600 min_us=10 avg_us=10 max_us=11 jitter_n=15599 jitter_min=-3038 jitter_avg=0 jitter_max=2764 missed=0
+[METRICS] cli                  n=31234 min_us=11 avg_us=11 max_us=214 jitter_n=31234 jitter_min=-4934 jitter_avg=-6 jitter_max=6064 missed=1
+[METRICS] config               n=31200 min_us=2 avg_us=2 max_us=3 jitter_n=31199 jitter_min=-2944 jitter_avg=0 jitter_max=2943 missed=0
+[METRICS] journal              n=31200 min_us=5 avg_us=22 max_us=7841 jitter_n=31199 jitter_min=-2944 jitter_avg=0 jitter_max=2943 missed=0
+[METRICS] health_monitor       n=1560 min_us=5 avg_us=75 max_us=13161 jitter_n=1559 jitter_min=-3011 jitter_avg=0 jitter_max=2736 missed=0
+[METRICS] foreground_camera    n=78000 min_us=1 avg_us=1 max_us=3 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] foreground_imu       n=31201 min_us=2 avg_us=2 max_us=3 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] foreground_detector  n=31200 min_us=1 avg_us=1 max_us=3 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] load sums measured work regions; it is not full hardware CPU utilization.
+irhost> [METRICS] imu_sample n=0 period_ms=0 min_us=0 avg_us=0 max_us=0 missed=0 first_sample_ms=0
+[METRICS] imu_sample_jitter jitter_min=0 jitter_avg=0 jitter_max=0
+[METRICS] dwt_anomalies=0
+irhost> [RTOS] TASKS count=9 core_hz=100000000 total_cycles=15642863206 sum_task_cycles=15642784254
+[RTOS] TASK name=CliTask num=5 prio=2 state=X run_cycles=101843571 run_us=1018435 share=0.6%
+[RTOS] TASK name=IDLE num=8 prio=0 state=R run_cycles=14965999070 run_us=149659990 share=95.6%
+[RTOS] TASK name=CameraTask num=4 prio=2 state=B run_cycles=100973194 run_us=1009731 share=0.6%
+[RTOS] TASK name=ImuTask num=1 prio=5 state=B run_cycles=136603368 run_us=1366033 share=0.8%
+[RTOS] TASK name=ControlTask num=2 prio=4 state=B run_cycles=93061462 run_us=930614 share=0.5%
+[RTOS] TASK name=StorageTask num=3 prio=3 state=B run_cycles=186067673 run_us=1860676 share=1.1%
+[RTOS] TASK name=LedTask num=6 prio=1 state=B run_cycles=43417436 run_us=434174 share=0.2%
+[RTOS] TASK name=HealthTask num=7 prio=1 state=B run_cycles=14817379 run_us=148173 share=0.0%
+[RTOS] TASK name=Tmr Svc num=9 prio=2 state=B run_cycles=1101 run_us=11 share=0.0%
+[RTOS] share is the part of the summed task CPU time (IDLE = free CPU); take two snapshots and subtract them for one scenario.
+irhost> [RTOS] CLOCK core_hz=100000000 tick_hz=1000
+[RTOS] TICK n=156279 min_cycles=66 avg_cycles=267 max_cycles=1076 total_cycles=41745253 overhead_ppm=2670
+[RTOS] SWITCH n=329615 gap_min_cycles=227 gap_avg_cycles=349 gap_max_cycles=25493803 gap_total_cycles=115274401
+[RTOS] TICK = xPortSysTickHandler only (no exception entry/exit). SWITCH gap = vTaskSwitchContext only (no PendSV register save/restore).
+irhost> [host] disconnected

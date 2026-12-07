@@ -1411,8 +1411,8 @@ static void Cli_PrintQstat(void) {
 			   (unsigned long) QF_getPoolMin(3U));
 
 	for (i = 0U; i < 7U; ++i) {
-		UBaseType_t free_slots = (aos[i]->eQueue != (QueueHandle_t) 0)
-		? uxQueueSpacesAvailable(aos[i]->eQueue) : 0U;
+		uint32_t free_slots = (uint32_t) (aos[i]->osObject.queue.uxDummy4[1]
+		- aos[i]->osObject.queue.uxDummy4[0]);
 		Cli_Printf("[QSTAT] ao=%-12s prio=%u queue_free=%lu\r\n",
 				   names[i], (unsigned int) aos[i]->prio,
 				   (unsigned long) free_slots);
@@ -2965,10 +2965,14 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *uart) {
 }
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *uart) {
 	if ((uart == &huart1) && (s_initialized != 0U)) {
-		s_rx_byte = 0U;
-
-		if (HAL_UART_Receive_IT(&huart1, &s_rx_byte, 1U) != HAL_OK) {
-			s_rx_restart_error_count++;
+		__HAL_UART_CLEAR_OREFLAG(&huart1);
+		__HAL_UART_CLEAR_NEFLAG(&huart1);
+		__HAL_UART_CLEAR_FEFLAG(&huart1);
+		if (huart1.RxState == HAL_UART_STATE_READY) {
+			s_rx_byte = 0U;
+			if (HAL_UART_Receive_IT(&huart1, &s_rx_byte, 1U) != HAL_OK) {
+				s_rx_restart_error_count++;
+			}
 		}
 	}
 }

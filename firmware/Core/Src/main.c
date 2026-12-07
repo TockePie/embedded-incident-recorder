@@ -29,6 +29,7 @@
 /* USER CODE BEGIN Includes */
 #include "app/app.h"
 #include "ao_all.h"
+#include "metrics/rtos_metrics.h"
 #include "metrics/metrics.h"
 #include "metrics/memory_metrics.h"
 #include "metrics/metrics_config.h"
@@ -73,7 +74,7 @@ static QEvtPtr     s_healthQSto[6];
 static StackType_t s_healthStk[384];
 
 static QEvtPtr     s_consoleQSto[12];
-static StackType_t s_consoleStk[512];
+static StackType_t s_consoleStk[1024];
 
 static QEvtPtr     s_ledQSto[6];
 static StackType_t s_ledStk[256];
@@ -92,7 +93,7 @@ static QEvtPtr     s_camQSto[6];
 static StackType_t s_camStk[384];
 
 static QEvtPtr     s_storageQSto[12];
-static StackType_t s_storageStk[512];
+static StackType_t s_storageStk[1024];
 /* USER CODE END 0 */
 
 /**
@@ -136,6 +137,7 @@ int main(void) {
 	MX_USART1_UART_Init();
 	MX_USART2_UART_Init();
 	/* USER CODE BEGIN 2 */
+	HAL_Delay(25U);
 	/* Start application services after all hardware peripherals are initialized. */
 	App_Init();
 	/* Initialize metrics only after App_Init(): camera initialization may
@@ -203,6 +205,14 @@ int main(void) {
 				  s_camQSto, Q_DIM(s_camQSto),
 				  s_camStk, sizeof(s_camStk),
 				  (void *)0);
+
+	RtosMetrics_RegisterStack("HealthAO",     Q_DIM(s_healthStk));
+	RtosMetrics_RegisterStack("LedAO",        Q_DIM(s_ledStk));
+	RtosMetrics_RegisterStack("ConsoleAO",    Q_DIM(s_consoleStk));
+	RtosMetrics_RegisterStack("CameraAO",     Q_DIM(s_camStk));
+	RtosMetrics_RegisterStack("ControllerAO", Q_DIM(s_ctrlStk));
+	RtosMetrics_RegisterStack("StorageAO",    Q_DIM(s_storageStk));
+	RtosMetrics_RegisterStack("ImuAO",        Q_DIM(s_imuStk));
 
 	return QF_run();
 	/* USER CODE END WHILE */

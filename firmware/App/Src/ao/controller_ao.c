@@ -143,9 +143,7 @@ static QState ControllerAO_armed(ControllerAO * const me, QEvt const * const e)
         }
         case INCIDENT_DETECTED_SIG: {
             ++me->activeIncidentId;
-            // if (AO_Camera != (QActive *)0) {
-            //     QACTIVE_POST(AO_Camera, &s_captureReqEvt, &me->super);
-            // }
+            QACTIVE_POST(AO_Camera, &s_captureReqEvt, &me->super);
             return Q_HANDLED();
         }
         default: {

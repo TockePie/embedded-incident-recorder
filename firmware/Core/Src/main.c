@@ -87,6 +87,12 @@ static QF_MPOOL_EL(TextMsgEvt)   s_largePoolSto[16];
 
 static QEvtPtr     s_imuQSto[8];
 static StackType_t s_imuStk[384];
+
+static QEvtPtr     s_camQSto[6];
+static StackType_t s_camStk[384];
+
+static QEvtPtr     s_storageQSto[12];
+static StackType_t s_storageStk[512];
 /* USER CODE END 0 */
 
 /**
@@ -177,11 +183,25 @@ int main(void) {
 				  s_ctrlStk, sizeof(s_ctrlStk),
 				  (void *)0);
 
+	StorageAO_ctor();
+	QActive_setAttr(AO_Storage, TASK_NAME_ATTR, "StorageAO");
+	QActive_start(AO_Storage, 6U,
+				  s_storageQSto, Q_DIM(s_storageQSto),
+				  s_storageStk, sizeof(s_storageStk),
+				  (void *)0);
+
 	ImuAO_ctor();
 	QActive_setAttr(AO_Imu, TASK_NAME_ATTR, "ImuAO");
 	QActive_start(AO_Imu, 7U,
 				  s_imuQSto, Q_DIM(s_imuQSto),
 				  s_imuStk, sizeof(s_imuStk),
+				  (void *)0);
+
+	CameraAO_ctor();
+	QActive_setAttr(AO_Camera, TASK_NAME_ATTR, "CameraAO");
+	QActive_start(AO_Camera, 4U,
+				  s_camQSto, Q_DIM(s_camQSto),
+				  s_camStk, sizeof(s_camStk),
 				  (void *)0);
 
 	return QF_run();

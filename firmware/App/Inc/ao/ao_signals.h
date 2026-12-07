@@ -8,12 +8,15 @@
 enum AppSignals {
     SYS_ARMED_SIG = Q_USER_SIG,
     SYS_DISARMED_SIG,
+    SYS_FAULT_SIG,
     INCIDENT_DETECTED_SIG,
     CONFIG_UPDATED_SIG,
     MAX_PUB_SIG,
 
     IMU_TICK_SIG = MAX_PUB_SIG,
+    CTRL_TICK_SIG,
     BUTTON_PRESSED_SIG,
+    FAULT_SIG,
     UART_RX_LINE_SIG,
     LOG_PRINT_SIG,
 
@@ -57,6 +60,11 @@ typedef struct {
     QEvt super;
     char text[96];
 } TextMsgEvt;
+
+typedef struct {
+    QEvt super;
+    uint32_t fault_code;
+} FaultEvt;
 
 extern QActive * const AO_Imu;
 extern QActive * const AO_Storage;

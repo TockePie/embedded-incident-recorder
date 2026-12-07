@@ -71,8 +71,15 @@ static QSubscrList s_subscrSto[MAX_PUB_SIG];
 
 static QEvtPtr     s_healthQSto[6];
 static StackType_t s_healthStk[384];
+
 static QEvtPtr     s_consoleQSto[12];
 static StackType_t s_consoleStk[512];
+
+static QEvtPtr     s_ledQSto[6];
+static StackType_t s_ledStk[256];
+
+static QEvtPtr     s_ctrlQSto[10];
+static StackType_t s_ctrlStk[384];
 /* USER CODE END 0 */
 
 /**
@@ -138,11 +145,26 @@ int main(void) {
 				  s_healthQSto, Q_DIM(s_healthQSto),
 				  s_healthStk, sizeof(s_healthStk),
 				  (void *)0);
+
 	ConsoleAO_ctor();
 	QActive_setAttr(AO_Console, TASK_NAME_ATTR, "ConsoleAO");
 	QActive_start(AO_Console, 3U,
 				  s_consoleQSto, Q_DIM(s_consoleQSto),
 				  s_consoleStk, sizeof(s_consoleStk),
+				  (void *)0);
+
+	LedAO_ctor();
+	QActive_setAttr(AO_Led, TASK_NAME_ATTR, "LedAO");
+	QActive_start(AO_Led, 2U,
+				  s_ledQSto, Q_DIM(s_ledQSto),
+				  s_ledStk, sizeof(s_ledStk),
+				  (void *)0);
+
+	ControllerAO_ctor();
+	QActive_setAttr(AO_Controller, TASK_NAME_ATTR, "ControllerAO");
+	QActive_start(AO_Controller, 5U,
+				  s_ctrlQSto, Q_DIM(s_ctrlQSto),
+				  s_ctrlStk, sizeof(s_ctrlStk),
 				  (void *)0);
 
 	return QF_run();

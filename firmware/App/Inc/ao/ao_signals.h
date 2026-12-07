@@ -5,6 +5,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "services/config_service.h"
+
 enum AppSignals {
     SYS_ARMED_SIG = Q_USER_SIG,
     SYS_DISARMED_SIG,
@@ -65,6 +67,11 @@ typedef struct {
     QEvt super;
     uint32_t fault_code;
 } FaultEvt;
+
+typedef struct {
+    QEvt super;
+    ConfigData_t cfg;
+} ConfigEvt;
 
 extern QActive * const AO_Imu;
 extern QActive * const AO_Storage;

@@ -80,6 +80,13 @@ static StackType_t s_ledStk[256];
 
 static QEvtPtr     s_ctrlQSto[10];
 static StackType_t s_ctrlStk[384];
+
+static QF_MPOOL_EL(IncidentEvt)  s_smallPoolSto[12];
+static QF_MPOOL_EL(ConfigEvt)    s_mediumPoolSto[8];
+static QF_MPOOL_EL(TextMsgEvt)   s_largePoolSto[16];
+
+static QEvtPtr     s_imuQSto[8];
+static StackType_t s_imuStk[384];
 /* USER CODE END 0 */
 
 /**
@@ -137,6 +144,9 @@ int main(void) {
 
 	/* USER CODE BEGIN WHILE */
 	QF_init();
+	QF_poolInit(s_smallPoolSto,  sizeof(s_smallPoolSto),  sizeof(s_smallPoolSto[0]));
+	QF_poolInit(s_mediumPoolSto, sizeof(s_mediumPoolSto), sizeof(s_mediumPoolSto[0]));
+	QF_poolInit(s_largePoolSto,  sizeof(s_largePoolSto),  sizeof(s_largePoolSto[0]));
 	QActive_psInit(s_subscrSto, Q_DIM(s_subscrSto));
 
 	HealthAO_ctor();
@@ -165,6 +175,13 @@ int main(void) {
 	QActive_start(AO_Controller, 5U,
 				  s_ctrlQSto, Q_DIM(s_ctrlQSto),
 				  s_ctrlStk, sizeof(s_ctrlStk),
+				  (void *)0);
+
+	ImuAO_ctor();
+	QActive_setAttr(AO_Imu, TASK_NAME_ATTR, "ImuAO");
+	QActive_start(AO_Imu, 7U,
+				  s_imuQSto, Q_DIM(s_imuQSto),
+				  s_imuStk, sizeof(s_imuStk),
 				  (void *)0);
 
 	return QF_run();

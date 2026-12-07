@@ -18,6 +18,8 @@ static QState ConsoleAO_active(ConsoleAO * const me, QEvt const * const e);
 void ConsoleAO_ctor(void)
 {
     ConsoleAO * const me = &l_console;
+    Q_REQUIRE(me != (ConsoleAO *)0);
+
     QActive_ctor(&me->super, Q_STATE_CAST(&ConsoleAO_initial));
     QTimeEvt_ctorX(&me->pollEvt, &me->super, TIMEOUT_SIG, 0U);
 }
@@ -47,6 +49,11 @@ static QState ConsoleAO_active(ConsoleAO * const me, QEvt const * const e)
         case LOG_PRINT_SIG: {
             TextMsgEvt const * const msg = Q_EVT_CAST(TextMsgEvt);
             DiagUART_Printf("%s", msg->text);
+            return Q_HANDLED();
+        }
+        case CLI_REPLY_SIG: {
+            CliService_OnStorageReply();
+            CliService_Process();
             return Q_HANDLED();
         }
         default: {

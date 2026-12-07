@@ -43,39 +43,6 @@ static AppStateManager_t s_state_manager;
 static bool s_initialized;
 static uint32_t s_led_event_total;
 
-static void AppTask_Button(uint32_t now_ms, void *context) {
-	(void) context;
-
-	if (UserButton_Process(now_ms)) {
-		Metrics_ProbeSet(METRICS_PROBE_BUTTON, true);
-		(void) Metrics_EventPush(METRICS_EVENT_BUTTON_PRESS,
-				(uint32_t) AppState_Get(&s_state_manager));
-		/* Keep the system DISARMED while a Flash save/erase is in progress.
-		 AppState_RequestToggle() independently rejects requests in FAULT. */
-		if ((ConfigService_GetSaveStatus() != CONFIG_SAVE_IN_PROGRESS)
-				&& (StorageMaintenance_GetStatus() == STORAGE_MAINTENANCE_IDLE)
-				&& (CliService_IsMaintenanceLocked() == false)) {
-			AppState_RequestToggle(&s_state_manager);
-		}
-		Metrics_ProbeSet(METRICS_PROBE_BUTTON, false);
-	}
-}
-
-static void AppTask_StateManager(uint32_t now_ms, void *context) {
-	AppState_t previous_state;
-	AppState_t current_state;
-	(void) now_ms;
-	(void) context;
-	previous_state = AppState_Get(&s_state_manager);
-	AppState_Process(&s_state_manager);
-	current_state = AppState_Get(&s_state_manager);
-	if (current_state != previous_state) {
-		const uint32_t argument = ((uint32_t) previous_state << 16U)
-				| (uint32_t) current_state;
-		(void) Metrics_EventPush(METRICS_EVENT_STATE_CHANGE, argument);
-	}
-}
-
 // static void AppTask_Led(uint32_t now_ms, void *context) {
 // 	(void) context;
 // 	LedService_Update(AppState_Get(&s_state_manager), now_ms);
@@ -109,11 +76,6 @@ static void AppTask_Journal(uint32_t now_ms, void *context) {
 	IncidentJournal_Process();
 	PhotoStore_Process();
 	PhotoCaptureService_Process();
-}
-
-static void AppTask_HealthMonitor(uint32_t now_ms, void *context) {
-	(void) context;
-	HealthMonitor_Process(now_ms);
 }
 
 static bool App_RegisterTasks(uint32_t now_ms) {

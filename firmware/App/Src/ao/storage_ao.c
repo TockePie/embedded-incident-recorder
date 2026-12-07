@@ -5,6 +5,7 @@
 #include "services/storage_maintenance.h"
 #include "services/incident_journal.h"
 #include "services/photo_store.h"
+#include "services/cli_service.h"
 #include "metrics/metrics.h"
 #include "main.h"
 
@@ -65,6 +66,7 @@ static void StorageAO_ServiceBackground(StorageAO * const me)
     Metrics_ExecBegin(METRICS_EXEC_TASK_JOURNAL, 5U);
     IncidentJournal_Process();
     PhotoStore_Process();
+    CliService_ProcessStorage();
     Metrics_ExecEnd(METRICS_EXEC_TASK_JOURNAL);
 }
 
@@ -135,6 +137,11 @@ static QState StorageAO_idle(StorageAO * const me, QEvt const * const e)
                     return Q_HANDLED();
                 }
         }
+        case CLI_CMD_REQ_SIG: {
+            TextMsgEvt const * const msg = Q_EVT_CAST(TextMsgEvt);
+            CliService_ExecuteStorageCommand(msg->text);
+            return Q_HANDLED();
+        }
         default: {
             return Q_SUPER(&QHsm_top);
         }
@@ -168,6 +175,11 @@ static QState StorageAO_writing_photo(StorageAO * const me, QEvt const * const e
                 QACTIVE_POST(AO_Camera, &se->super, &me->super);
                 return Q_TRAN(&StorageAO_idle);
             }
+            return Q_HANDLED();
+        }
+        case CLI_CMD_REQ_SIG: {
+            TextMsgEvt const * const msg = Q_EVT_CAST(TextMsgEvt);
+            CliService_ExecuteStorageCommand(msg->text);
             return Q_HANDLED();
         }
         default: {

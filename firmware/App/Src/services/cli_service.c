@@ -11,6 +11,8 @@
 #include "metrics/memory_metrics_test.h"
 #include "metrics/rtos_metrics.h"
 #include "FreeRTOS.h"
+#include "task.h"
+#include "queue.h"
 #include "app/app.h"
 #include "ao_signals.h"
 #include "usart.h"
@@ -67,6 +69,9 @@ static volatile uint32_t s_tx_start_error_count;
 static volatile uint32_t s_rx_restart_error_count;
 static uint8_t s_initialized;
 static ConfigSaveStatus_t s_last_config_save_status;
+static ConfigSaveStatus_t s_last_config_save_status;
+static volatile uint8_t s_storage_cmd_pending;
+static QEvt const s_cliReplyEvt = QEVT_INITIALIZER(CLI_REPLY_SIG);
 typedef enum {
 	CLI_ERASE_SCOPE_NONE = 0,
 	CLI_ERASE_SCOPE_CONFIG,
@@ -827,17 +832,22 @@ static void Cli_Printf(const char *format, ...) {
 		s_tx_drop_count++;
 	}
 }
-static void Cli_TxKick(void) {
 
+static void Cli_TxKick(void) {
+	uint32_t primask = __get_PRIMASK();
 	uint16_t tail;
 	uint16_t head;
 	uint16_t length;
+
+	__disable_irq();
 	if ((s_initialized == 0U) || (s_tx.transfer_active != 0U)) {
+		__set_PRIMASK(primask);
 		return;
 	}
 	tail = s_tx.tail;
 	head = s_tx.head;
 	if (tail == head) {
+		__set_PRIMASK(primask);
 		return;
 	}
 	if (head > tail) {
@@ -847,12 +857,18 @@ static void Cli_TxKick(void) {
 	}
 	s_tx.active_length = length;
 	s_tx.transfer_active = 1U;
+	__set_PRIMASK(primask);
+
 	if (HAL_UART_Transmit_IT(&huart1, &s_tx.data[tail], length) != HAL_OK) {
+		primask = __get_PRIMASK();
+		__disable_irq();
 		s_tx.transfer_active = 0U;
 		s_tx.active_length = 0U;
 		s_tx_start_error_count++;
+		__set_PRIMASK(primask);
 	}
 }
+
 static uint8_t Cli_RxPop(uint8_t *byte) {
 	uint16_t tail;
 	if ((byte == NULL) || (s_rx.tail == s_rx.head)) {
@@ -1375,6 +1391,31 @@ static void Cli_HandleRtos(char *arguments) {
 		Cli_HandleRtosTrace(&arguments[5]);
 	} else {
 		Cli_TxWrite("Usage: rtos tasks|stacks|heap|cost|locks|trace start|stop|dump [from]\r\n");
+	}
+}
+
+static void Cli_PrintQstat(void) {
+	QActive * const aos[] = {
+		AO_Health, AO_Led, AO_Console, AO_Camera,
+		AO_Controller, AO_Storage, AO_Imu
+	};
+	const char * const names[] = {
+		"HealthAO", "LedAO", "ConsoleAO", "CameraAO",
+		"ControllerAO", "StorageAO", "ImuAO"
+	};
+	uint32_t i;
+
+	Cli_Printf("[QSTAT] pools_min_free small=%lu medium=%lu large=%lu\r\n",
+			   (unsigned long) QF_getPoolMin(1U),
+			   (unsigned long) QF_getPoolMin(2U),
+			   (unsigned long) QF_getPoolMin(3U));
+
+	for (i = 0U; i < 7U; ++i) {
+		UBaseType_t free_slots = (aos[i]->eQueue != (QueueHandle_t) 0)
+		? uxQueueSpacesAvailable(aos[i]->eQueue) : 0U;
+		Cli_Printf("[QSTAT] ao=%-12s prio=%u queue_free=%lu\r\n",
+				   names[i], (unsigned int) aos[i]->prio,
+				   (unsigned long) free_slots);
 	}
 }
 
@@ -2416,7 +2457,25 @@ static void Cli_HandlePhotos(char *arguments) {
 	}
 }
 
+static bool Cli_IsStorageCommand(const char *cmd) {
+	return (strcmp(cmd, "config") == 0)
+	|| (strcmp(cmd, "journal") == 0)
+	|| (strcmp(cmd, "photo") == 0)
+	|| (strcmp(cmd, "photos") == 0)
+	|| (strcmp(cmd, "seal") == 0)
+	|| (strcmp(cmd, "unseal") == 0)
+	|| (strcmp(cmd, "erase") == 0);
+}
+
+static void Cli_PostStorageCmd(const char *raw_line) {
+	TextMsgEvt *evt = Q_NEW(TextMsgEvt, CLI_CMD_REQ_SIG);
+	s_storage_cmd_pending = 1U;
+	(void) snprintf(evt->text, sizeof(evt->text), "%s", raw_line);
+	QACTIVE_POST(AO_Storage, &evt->super, AO_Console);
+}
+
 static void Cli_ExecuteLine(char *line) {
+	char raw_copy[CLI_LINE_SIZE];
 	char *start = line;
 	char *end;
 	char *argument;
@@ -2430,75 +2489,89 @@ static void Cli_ExecuteLine(char *line) {
 	if (*start == '\0') {
 		return;
 	}
+	(void) snprintf(raw_copy, sizeof(raw_copy), "%s", start);
+
 	argument = start;
 	while ((*argument != '\0') && (isspace((unsigned char)*argument) == 0)) {
 		*argument = (char) tolower((unsigned char )*argument);
 		argument++;
 	}
-	if (*argument != '\0')
-
-	{
+	if (*argument != '\0') {
 		*argument++ = '\0';
 		while (isspace((unsigned char)*argument) != 0) {
 			argument++;
 		}
 	}
-	if (strcmp(start, "help") == 0) {
-		if (*argument == '\0')
-			Cli_PrintHelp();
-		else
-			Cli_TxWrite("ERR: help takes no arguments\r\n");
-	} else if (strcmp(start, "status") == 0) {
-		if (*argument == '\0')
-			Cli_PrintStatus();
-		else
-			Cli_TxWrite("ERR: status takes no arguments\r\n");
-	} else if (strcmp(start, "metrics") == 0) {
-		if (*argument == '\0') {
-			Cli_PrintMetrics();
-		} else if (strcmp(argument, "events") == 0) {
-			Cli_PrintMetricEvents();
-		} else if (strcmp(argument, "imu") == 0) {
-			Cli_PrintMetricsImu();
-		} else if (strcmp(argument, "imu reset") == 0) {
-			Metrics_ImuSampleStatsReset();
-			Cli_TxWrite("[METRICS] imu_sample statistics reset.\r\n");
-		} else {
-			Cli_TxWrite("Usage: metrics | metrics events | metrics imu [reset]\r\n");
+
+	/* Команди роботи з W25Q64 пересилаємо власнику Flash (StorageAO) */
+	if (Cli_IsStorageCommand(start)
+		&& (xTaskGetCurrentTaskHandle() != AO_Storage->thread)) {
+		Cli_PostStorageCmd(raw_copy);
+	return;
 		}
-	} else if (strcmp(start, "memory") == 0) {
-		if (*argument == '\0') {
-			Cli_PrintMemory();
-		} else if (strcmp(argument, "test") == 0) {
-			Cli_PrintMemoryTest();
+
+		if (strcmp(start, "help") == 0) {
+			if (*argument == '\0')
+				Cli_PrintHelp();
+			else
+				Cli_TxWrite("ERR: help takes no arguments\r\n");
+		} else if (strcmp(start, "status") == 0) {
+			if (*argument == '\0')
+				Cli_PrintStatus();
+			else
+				Cli_TxWrite("ERR: status takes no arguments\r\n");
+		} else if (strcmp(start, "qstat") == 0) {
+			if (*argument == '\0')
+				Cli_PrintQstat();
+			else
+				Cli_TxWrite("ERR: qstat takes no arguments\r\n");
+		} else if (strcmp(start, "metrics") == 0) {
+			if (*argument == '\0') {
+				Cli_PrintMetrics();
+			} else if (strcmp(argument, "events") == 0) {
+				Cli_PrintMetricEvents();
+			} else if (strcmp(argument, "imu") == 0) {
+				Cli_PrintMetricsImu();
+			} else if (strcmp(argument, "imu reset") == 0) {
+				Metrics_ImuSampleStatsReset();
+				Cli_TxWrite("[METRICS] imu_sample statistics reset.\r\n");
+			} else {
+				Cli_TxWrite("Usage: metrics | metrics events | metrics imu [reset]\r\n");
+			}
+		} else if (strcmp(start, "memory") == 0) {
+			if (*argument == '\0') {
+				Cli_PrintMemory();
+			} else if (strcmp(argument, "test") == 0) {
+				Cli_PrintMemoryTest();
+			} else {
+				Cli_TxWrite("Usage: memory | memory test\r\n");
+			}
+		} else if (strcmp(start, "rtos") == 0) {
+			Cli_HandleRtos(argument);
+		} else if (strcmp(start, "tasks") == 0) {
+			if (*argument == '\0')
+				Cli_PrintRtosTasks();
+			else
+				Cli_TxWrite("ERR: tasks takes no arguments\r\n");
+		} else if (strcmp(start, "config") == 0) {
+			Cli_HandleConfig(argument);
+		} else if (strcmp(start, "journal") == 0) {
+			Cli_HandleJournal(argument);
+		} else if (strcmp(start, "led") == 0) {
+			Cli_HandleLed(argument);
+		} else if (strcmp(start, "photos") == 0) {
+			Cli_HandlePhotos(argument);
+		} else if (strcmp(start, "photo") == 0) {
+			Cli_HandlePhoto(argument);
+		} else if ((strcmp(start, "seal") == 0) || (strcmp(start, "unseal") == 0)) {
+			Cli_HandlePasswordCommand(start, argument);
+		} else if (strcmp(start, "erase") == 0) {
+			Cli_HandleErase(argument);
 		} else {
-			Cli_TxWrite("Usage: memory | memory test\r\n");
+			Cli_TxWrite("ERR: unknown command. Type 'help'.\r\n");
 		}
-	} else if (strcmp(start, "rtos") == 0) {
-		Cli_HandleRtos(argument);
-	} else if (strcmp(start, "tasks") == 0) {
-		if (*argument == '\0')
-			Cli_PrintRtosTasks();
-		else
-			Cli_TxWrite("ERR: tasks takes no arguments\r\n");
-	} else if (strcmp(start, "config") == 0) {
-		Cli_HandleConfig(argument);
-	} else if (strcmp(start, "journal") == 0) {
-		Cli_HandleJournal(argument);
-	} else if (strcmp(start, "led") == 0) {
-		Cli_HandleLed(argument);
-	} else if (strcmp(start, "photos") == 0) {
-		Cli_HandlePhotos(argument);
-	} else if (strcmp(start, "photo") == 0) {
-		Cli_HandlePhoto(argument);
-	} else if ((strcmp(start, "seal") == 0) || (strcmp(start, "unseal") == 0)) {
-		Cli_HandlePasswordCommand(start, argument);
-	} else if (strcmp(start, "erase") == 0) {
-		Cli_HandleErase(argument);
-	} else {
-		Cli_TxWrite("ERR: unknown command. Type 'help'.\r\n");
-	}
 }
+
 static uint8_t Cli_PrefixMatchesIgnoreCase(const char *text, const char *prefix,
 		size_t length) {
 	size_t i;
@@ -2547,6 +2620,7 @@ static uint8_t Cli_IsPasswordCharacter(void) {
 	/* A delimiter after the scope means the next received byte is password. */
 	return (uint8_t) (length > index);
 }
+
 static void Cli_ProcessByte(uint8_t byte) {
 	if (byte == (uint8_t) '\n') {
 		if (s_last_was_cr != 0U) {
@@ -2566,10 +2640,9 @@ static void Cli_ProcessByte(uint8_t byte) {
 			Cli_TxWrite("ERR: command line too long; discarded\r\n");
 		} else if (s_confirmation_active != 0U) {
 			s_line[s_line_length] = '\0';
-			Cli_HandleConfirmationAnswer(s_line);
+			Cli_PostStorageCmd(s_line);
 			memset(s_line, 0, sizeof(s_line));
 			s_line_length = 0U;
-
 		} else if (s_line_length > 0U) {
 			s_line[s_line_length] = '\0';
 			Cli_ExecuteLine(s_line);
@@ -2577,10 +2650,11 @@ static void Cli_ProcessByte(uint8_t byte) {
 			s_line_length = 0U;
 		}
 		if ((s_confirmation_active == 0U) && (s_maintenance_lock == 0U)
-				&& (s_journal_export_active == 0U)) {
+			&& (s_journal_export_active == 0U) && (s_storage_cmd_pending == 0U)
+			&& !s_photo_tx_active && !s_photo_list_active) {
 			Cli_SendPrompt();
-		}
-		return;
+			}
+			return;
 	}
 	if ((byte == 0x08U) || (byte == 0x7FU)) {
 		if ((s_line_length > 0U) && (s_discard_line == 0U)) {
@@ -2606,13 +2680,16 @@ static void Cli_ProcessByte(uint8_t byte) {
 		s_discard_line = 1U;
 	}
 }
+
 static void Cli_SendPrompt(void) {
 	Cli_TxWrite("IR> ");
 }
+
 bool CliService_Init(void) {
 	memset(&s_rx, 0, sizeof(s_rx));
 	memset(&s_tx, 0, sizeof(s_tx));
 	memset(s_line, 0, sizeof(s_line));
+	s_storage_cmd_pending = 0U;
 	s_rx_byte = 0U;
 	s_line_length = 0U;
 	s_discard_line = 0U;
@@ -2676,18 +2753,14 @@ bool CliService_Init(void) {
 	Cli_SendPrompt();
 	return true;
 }
+
 void CliService_Process(void) {
 	uint8_t byte;
 	uint8_t processed = 0U;
-	ConfigSaveStatus_t save_status;
-	StorageMaintenanceStatus_t erase_status;
-	uint16_t completed_sectors;
-	uint32_t failed_address;
-	char notice[CLI_TX_FORMAT_SIZE];
-	/* During destructive maintenance the RX ISR discards bytes and the parser
-	 * is deliberately not run. No command can be accepted until completion. */
+
 	if ((s_maintenance_lock == 0U) && (s_journal_export_active == 0U)
-			&& !s_photo_tx_active && !s_photo_list_active) {
+		&& (s_storage_cmd_pending == 0U)
+		&& !s_photo_tx_active && !s_photo_list_active) {
 		while (processed < CLI_PROCESS_BUDGET) {
 			if (Cli_TxFreeSpace() < CLI_TX_COMMAND_RESERVE)
 				break;
@@ -2696,91 +2769,128 @@ void CliService_Process(void) {
 			Cli_ProcessByte(byte);
 			processed++;
 			if ((s_maintenance_lock != 0U) || (s_journal_export_active != 0U)
-					|| s_photo_tx_active || s_photo_list_active)
+				|| (s_storage_cmd_pending != 0U)
+				|| s_photo_tx_active || s_photo_list_active)
 				break;
 		}
-	}
-	if ((s_confirmation_active != 0U)
+		}
+		if ((s_confirmation_active != 0U)
 			&& ((int32_t) (HAL_GetTick() - s_erase_confirmation_deadline) >= 0)) {
-		s_pending_erase_scope = CLI_ERASE_SCOPE_NONE;
+			s_pending_erase_scope = CLI_ERASE_SCOPE_NONE;
 		s_confirmation_active = 0U;
 		Cli_AsyncNotice(
-				"Destructive operation cancelled: confirmation timed out.");
-	}
+			"Destructive operation cancelled: confirmation timed out.");
+			}
+			Cli_TxKick();
+}
+
+void CliService_ProcessStorage(void) {
+	ConfigSaveStatus_t save_status;
+	StorageMaintenanceStatus_t erase_status;
+	uint16_t completed_sectors;
+	uint32_t failed_address;
+	char notice[CLI_TX_FORMAT_SIZE];
+
 	save_status = ConfigService_GetSaveStatus();
 	if ((s_last_config_save_status == CONFIG_SAVE_IN_PROGRESS)
-			&& (save_status == CONFIG_SAVE_OK)) {
+		&& (save_status == CONFIG_SAVE_OK)) {
 		if (s_factory_reset_pending != 0U) {
 			Cli_FinishMaintenance(
-					"[ERASE] factory reset complete; defaults restored, generation=0, old configuration slot verified erased.");
+				"[ERASE] factory reset complete; defaults restored, generation=0, old configuration slot verified erased.");
 			StorageMaintenance_AcknowledgeComplete();
 			Cli_ReinitializeJournal();
 		} else {
 			Cli_AsyncNotice(
-					"[CONFIG] persistent save complete; new generation active.");
+				"[CONFIG] persistent save complete; new generation active.");
 		}
-	} else if ((s_last_config_save_status == CONFIG_SAVE_IN_PROGRESS)
+		} else if ((s_last_config_save_status == CONFIG_SAVE_IN_PROGRESS)
 			&& (save_status == CONFIG_SAVE_ERROR)) {
-		if (s_factory_reset_pending != 0U)
-
-		{
-			Cli_FinishMaintenance(
-					"[ERASE] ERROR: factory reset or old-slot erase verification failed; inspect Flash before further use.");
-			StorageMaintenance_AcknowledgeComplete();
-			Cli_ReinitializeJournal();
-		} else {
-			Cli_AsyncNotice(
-					"[CONFIG] ERROR: save failed; previous configuration retained.");
-		}
-	}
-	s_last_config_save_status = save_status;
-	if (s_erase_operation_active != 0U) {
-		erase_status = StorageMaintenance_GetStatus();
-		completed_sectors = StorageMaintenance_GetCompletedSectors();
-		if ((completed_sectors
-				>= (uint16_t) (s_last_erase_progress_report + 256U))
-				&& (erase_status == STORAGE_MAINTENANCE_IN_PROGRESS)) {
-			s_last_erase_progress_report = (uint16_t) (completed_sectors
-					& 0xFF00U);
-			(void) snprintf(notice, sizeof(notice),
-					"[ERASE] verified sectors: %u/2046.",
-					(unsigned) completed_sectors);
-			Cli_PrintProgress(notice);
-		} else if (erase_status == STORAGE_MAINTENANCE_COMPLETE) {
-			s_erase_operation_active = 0U;
-			if (s_erase_waiting_config_reset != 0U) {
-				ConfigResult_t result = ConfigService_FactoryReset();
-				s_erase_waiting_config_reset = 0U;
-				if (result == CONFIG_RESULT_OK) {
-					s_factory_reset_pending = 1U;
-					Cli_PrintProgress(
-							"[ERASE] data partition erase and read-back verification complete; resetting factory configuration.");
-				} else {
-					Cli_FinishMaintenance(
-							"[ERASE] ERROR: data partition was erased, but factory configuration reset could not start.");
-					StorageMaintenance_AcknowledgeComplete();
-				}
-			} else {
+			if (s_factory_reset_pending != 0U) {
 				Cli_FinishMaintenance(
-						"[ERASE] data partition erased and every sector verified (all bytes = 0xFF).");
+					"[ERASE] ERROR: factory reset or old-slot erase verification failed; inspect Flash before further use.");
 				StorageMaintenance_AcknowledgeComplete();
 				Cli_ReinitializeJournal();
+			} else {
+				Cli_AsyncNotice(
+					"[CONFIG] ERROR: save failed; previous configuration retained.");
 			}
-		} else if (erase_status == STORAGE_MAINTENANCE_ERROR) {
-			failed_address = StorageMaintenance_GetFailedAddress();
-			(void) snprintf(notice, sizeof(notice),
-					"[ERASE] ERROR: erase/read-back verification failed at 0x%06lX after %u verified sectors.",
-					(unsigned long) failed_address,
-					(unsigned) completed_sectors);
-			Cli_FinishMaintenance(notice);
+			}
+			s_last_config_save_status = save_status;
 
-		}
+			if (s_erase_operation_active != 0U) {
+				erase_status = StorageMaintenance_GetStatus();
+				completed_sectors = StorageMaintenance_GetCompletedSectors();
+				if ((completed_sectors
+					>= (uint16_t) (s_last_erase_progress_report + 256U))
+					&& (erase_status == STORAGE_MAINTENANCE_IN_PROGRESS)) {
+					s_last_erase_progress_report = (uint16_t) (completed_sectors
+					& 0xFF00U);
+				(void) snprintf(notice, sizeof(notice),
+								"[ERASE] verified sectors: %u/2046.",
+					(unsigned) completed_sectors);
+				Cli_PrintProgress(notice);
+					} else if (erase_status == STORAGE_MAINTENANCE_COMPLETE) {
+						s_erase_operation_active = 0U;
+						if (s_erase_waiting_config_reset != 0U) {
+							ConfigResult_t result = ConfigService_FactoryReset();
+							s_erase_waiting_config_reset = 0U;
+							if (result == CONFIG_RESULT_OK) {
+								s_factory_reset_pending = 1U;
+								Cli_PrintProgress(
+									"[ERASE] data partition erase and read-back verification complete; resetting factory configuration.");
+							} else {
+								Cli_FinishMaintenance(
+									"[ERASE] ERROR: data partition was erased, but factory configuration reset could not start.");
+								StorageMaintenance_AcknowledgeComplete();
+							}
+						} else {
+							Cli_FinishMaintenance(
+								"[ERASE] data partition erased and every sector verified (all bytes = 0xFF).");
+							StorageMaintenance_AcknowledgeComplete();
+							Cli_ReinitializeJournal();
+						}
+					} else if (erase_status == STORAGE_MAINTENANCE_ERROR) {
+						failed_address = StorageMaintenance_GetFailedAddress();
+						(void) snprintf(notice, sizeof(notice),
+										"[ERASE] ERROR: erase/read-back verification failed at 0x%06lX after %u verified sectors.",
+					  (unsigned long) failed_address,
+										(unsigned) completed_sectors);
+						Cli_FinishMaintenance(notice);
+					}
+			}
+			Cli_ProcessJournalExport();
+			Cli_ProcessPhotoTransfer();
+			Cli_ProcessPhotoList();
+			Cli_TxKick();
+}
+
+void CliService_ExecuteStorageCommand(const char *line) {
+	char buf[CLI_LINE_SIZE];
+	(void) snprintf(buf, sizeof(buf), "%s", line);
+
+	if (s_confirmation_active != 0U) {
+		Cli_HandleConfirmationAnswer(buf);
+	} else {
+		Cli_ExecuteLine(buf);
 	}
-	Cli_ProcessJournalExport();
-	Cli_ProcessPhotoTransfer();
-	Cli_ProcessPhotoList();
+	s_storage_cmd_pending = 0U;
+	QACTIVE_POST(AO_Console, &s_cliReplyEvt, AO_Storage);
+}
+
+bool CliService_IsStorageSessionActive(void) {
+	return (s_confirmation_active != 0U) || (s_maintenance_lock != 0U)
+	|| (s_journal_export_active != 0U) || s_photo_tx_active
+	|| s_photo_list_active || (s_erase_operation_active != 0U)
+	|| (s_factory_reset_pending != 0U);
+}
+
+void CliService_OnStorageReply(void) {
+	if (!CliService_IsStorageSessionActive() && (s_storage_cmd_pending == 0U)) {
+		Cli_SendPrompt();
+	}
 	Cli_TxKick();
 }
+
 uint32_t CliService_GetRxOverflowCount(void) {
 	return s_rx_overflow_count;
 }

@@ -14,6 +14,10 @@ void CliService_Process(void);
 uint32_t CliService_GetRxOverflowCount(void);
 uint32_t CliService_GetTxDropCount(void);
 bool CliService_IsMaintenanceLocked(void);
+bool CliService_IsStorageSessionActive(void);
+void CliService_ExecuteStorageCommand(const char *line);
+void CliService_ProcessStorage(void);
+void CliService_OnStorageReply(void);
 
 #ifdef __cplusplus
 }

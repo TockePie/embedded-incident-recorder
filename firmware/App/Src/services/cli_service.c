@@ -12,7 +12,7 @@
 #include "metrics/rtos_metrics.h"
 #include "FreeRTOS.h"
 #include "app/app.h"
-#include "app/rtos_sync.h"
+#include "ao_signals.h"
 #include "usart.h"
 #include "stm32f4xx_hal.h"
 #include <ctype.h>
@@ -2787,6 +2787,17 @@ uint32_t CliService_GetRxOverflowCount(void) {
 uint32_t CliService_GetTxDropCount(void) {
 	return s_tx_drop_count;
 }
+
+static QEvt const s_uartRxEvt = QEVT_INITIALIZER(UART_RX_LINE_SIG);
+
+static void Cli_PostRxEventFromISR(void) {
+	if ((AO_Console != (QActive *)0) && (AO_Console->eQueue != (QueueHandle_t)0)) {
+		BaseType_t woken = pdFALSE;
+		(void)QACTIVE_POST_X_FROM_ISR(AO_Console, &s_uartRxEvt, 1U, &woken, (void *)0);
+		portYIELD_FROM_ISR(woken);
+	}
+}
+
 /* HAL callback: keep the ISR short; parsing and command execution stay in
  superloop. */
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *uart) {
@@ -2800,8 +2811,6 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *uart) {
 				else
 					s_photo_list_abort_requested = 1U;
 			} else if (s_photo_tx_active) {
-				/* ACK/NACK may arrive immediately after the final payload byte,
-				 * before the super loop has advanced WAIT_CHUNK_DATA to WAIT_ACK. */
 				if (s_rx_byte == CLI_PHOTO_ACK_BYTE)
 					s_photo_chunk_ack_received = 1U;
 				else if (s_rx_byte == CLI_PHOTO_NACK_BYTE)
@@ -2810,7 +2819,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *uart) {
 			s_rx_byte = 0U;
 			if (HAL_UART_Receive_IT(&huart1, &s_rx_byte, 1U) != HAL_OK)
 				s_rx_restart_error_count++;
-			RtosSync_NotifyCliFromISR();
+			Cli_PostRxEventFromISR();
 			return;
 		}
 		if ((s_maintenance_lock != 0U) || (s_journal_export_active != 0U)) {
@@ -2832,7 +2841,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *uart) {
 		if (HAL_UART_Receive_IT(&huart1, &s_rx_byte, 1U) != HAL_OK) {
 			s_rx_restart_error_count++;
 		}
-		RtosSync_NotifyCliFromISR();
+		Cli_PostRxEventFromISR();
 	}
 }
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *uart) {

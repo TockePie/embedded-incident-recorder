@@ -80,6 +80,27 @@ Middlewares/FreeRTOS/FreeRTOS-Kernel/stream_buffer.c \
 Middlewares/FreeRTOS/FreeRTOS-Kernel/portable/GCC/ARM_CM4F/port.c \
 Middlewares/FreeRTOS/FreeRTOS-Kernel/portable/MemMang/heap_4.c
 
+C_SOURCES := $(filter-out App/Src/app/rtos_tasks.c App/Src/app/rtos_sync.c, $(C_SOURCES))
+
+# QP/C v8.1.6
+QPC = Middlewares/qpc
+QP_SRCS = \
+	qep_hsm.c \
+	qep_msm.c \
+	qf_act.c \
+	qf_defer.c \
+	qf_dyn.c \
+	qf_mem.c \
+	qf_ps.c \
+	qf_qact.c \
+	qf_qeq.c \
+	qf_qmact.c \
+	qf_time.c
+
+C_SOURCES += \
+	$(addprefix $(QPC)/src/qf/,$(QP_SRCS)) \
+	$(QPC)/ports/freertos/qf_port.c
+
 # ASM sources
 ASM_SOURCES =  \
 startup_stm32f411xe.s
@@ -149,6 +170,12 @@ C_INCLUDES += -IApp/Inc
 # FreeRTOS include paths
 C_INCLUDES += -IMiddlewares/FreeRTOS/FreeRTOS-Kernel/include
 C_INCLUDES += -IMiddlewares/FreeRTOS/FreeRTOS-Kernel/portable/GCC/ARM_CM4F
+# QP/C include paths
+C_INCLUDES += \
+	-I$(QPC)/include \
+	-I$(QPC)/ports/freertos \
+	-IApp/Inc/app \
+	-IApp/Inc/ao
 
 
 # compile gcc flags

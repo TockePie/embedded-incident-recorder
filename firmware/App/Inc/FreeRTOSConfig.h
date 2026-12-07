@@ -16,13 +16,13 @@
 #define configUSE_PREEMPTION                 1
 #define configUSE_TIME_SLICING               1
 #define configUSE_PORT_OPTIMISED_TASK_SELECTION 0
-#define configMAX_PRIORITIES                 6
+#define configMAX_PRIORITIES                 8
 #define configMINIMAL_STACK_SIZE             128
 #define configMAX_TASK_NAME_LEN              16
 #define configIDLE_SHOULD_YIELD              1
 
 /* Memory */
-#define configSUPPORT_STATIC_ALLOCATION      0
+#define configSUPPORT_STATIC_ALLOCATION      1
 #define configSUPPORT_DYNAMIC_ALLOCATION     1
 #ifndef configTOTAL_HEAP_SIZE
 #define configTOTAL_HEAP_SIZE             ( ( size_t ) ( 32U * 1024U ) )
@@ -31,7 +31,7 @@
 
 /* Hooks */
 #define configUSE_IDLE_HOOK                  0
-#define configUSE_TICK_HOOK                  0
+#define configUSE_TICK_HOOK                  1
 #ifndef configCHECK_FOR_STACK_OVERFLOW
 #define configCHECK_FOR_STACK_OVERFLOW    2
 #endif

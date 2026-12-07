@@ -28,7 +28,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "app/app.h"
-#include "app/rtos_tasks.h"
+#include "ao_all.h"
 #include "metrics/metrics.h"
 #include "metrics/memory_metrics.h"
 #include "metrics/metrics_config.h"
@@ -67,12 +67,12 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-#define APP_MAIN_TASK_STACK_SIZE    1024U
-#define APP_MAIN_TASK_PRIORITY      (tskIDLE_PRIORITY + 1U)
+static QSubscrList s_subscrSto[MAX_PUB_SIG];
 
-#define LED_TASK_STACK_SIZE         256U
-#define LED_TASK_PRIORITY           (tskIDLE_PRIORITY + 2U)
-#define LED_TASK_PERIOD_MS          10U
+static QEvtPtr     s_healthQSto[6];
+static StackType_t s_healthStk[384];
+static QEvtPtr     s_consoleQSto[12];
+static StackType_t s_consoleStk[512];
 /* USER CODE END 0 */
 
 /**
@@ -129,9 +129,23 @@ int main(void) {
 	/* USER CODE END 2 */
 
 	/* USER CODE BEGIN WHILE */
-	if (!RtosTasks_Start()) {
-		Error_Handler();
-	}
+	QF_init();
+	QActive_psInit(s_subscrSto, Q_DIM(s_subscrSto));
+
+	HealthAO_ctor();
+	QActive_setAttr(AO_Health, TASK_NAME_ATTR, "HealthAO");
+	QActive_start(AO_Health, 1U,
+				  s_healthQSto, Q_DIM(s_healthQSto),
+				  s_healthStk, sizeof(s_healthStk),
+				  (void *)0);
+	ConsoleAO_ctor();
+	QActive_setAttr(AO_Console, TASK_NAME_ATTR, "ConsoleAO");
+	QActive_start(AO_Console, 3U,
+				  s_consoleQSto, Q_DIM(s_consoleQSto),
+				  s_consoleStk, sizeof(s_consoleStk),
+				  (void *)0);
+
+	return QF_run();
 	/* USER CODE END WHILE */
 
 	/* USER CODE BEGIN 3 */

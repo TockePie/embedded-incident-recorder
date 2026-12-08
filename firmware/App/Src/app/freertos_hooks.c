@@ -19,10 +19,15 @@ volatile int32_t g_qp_fault_id;
 static void Hooks_FatalWrite(const char *text)
 {
     while (*text != '\0') {
+        while ((USART1->SR & USART_SR_TXE) == 0U) {
+        }
+        USART1->DR = (uint8_t)*text;
         while ((USART2->SR & USART_SR_TXE) == 0U) {
         }
         USART2->DR = (uint8_t)*text;
         text++;
+    }
+    while ((USART1->SR & USART_SR_TC) == 0U) {
     }
     while ((USART2->SR & USART_SR_TC) == 0U) {
     }

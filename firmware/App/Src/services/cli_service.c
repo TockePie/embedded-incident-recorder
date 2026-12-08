@@ -1406,9 +1406,9 @@ static void Cli_PrintQstat(void) {
 	uint32_t i;
 
 	Cli_Printf("[QSTAT] pools_min_free small=%lu medium=%lu large=%lu\r\n",
-			   (unsigned long) QF_getPoolMin(1U),
-			   (unsigned long) QF_getPoolMin(2U),
-			   (unsigned long) QF_getPoolMin(3U));
+			   (unsigned long) ((QF_MAX_EPOOL >= 1U) ? QF_getPoolMin(1U) : 0U),
+			   (unsigned long) ((QF_MAX_EPOOL >= 2U) ? QF_getPoolMin(2U) : 0U),
+			   (unsigned long) ((QF_MAX_EPOOL >= 3U) ? QF_getPoolMin(3U) : 0U));
 
 	for (i = 0U; i < 7U; ++i) {
 		uint32_t free_slots = (uint32_t) (aos[i]->osObject.queue.uxDummy4[1]

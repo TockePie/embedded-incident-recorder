@@ -1,0 +1,42 @@
+---
+title: ControllerAO (пріоритет 5) — ієрархічна машина станів
+---
+stateDiagram-v2
+    direction TB
+    state init_choice <<choice>>
+    state "fault" as fault
+    [*] --> init_choice : ControllerAO_initial / subscribe(INCIDENT_DETECTED_SIG)
+    init_choice --> fault : [App_GetState() == APP_STATE_FAULT]
+    init_choice --> operational : [інакше]
+
+    state operational {
+        state "disarmed" as disarmed
+        state "armed" as armed
+        [*] --> disarmed : Q_INIT_SIG
+        disarmed --> armed : BUTTON_PRESSED_SIG [ControllerAO_CanArm()]
+        armed --> disarmed : BUTTON_PRESSED_SIG
+
+        disarmed : entry / RecordTransition(APP_STATE_DISARMED)
+        disarmed : entry / PUBLISH(SYS_DISARMED_SIG)
+        disarmed : BUTTON_PRESSED_SIG [!CanArm] / (нічого)
+        disarmed : Ігноруються: INCIDENT_DETECTED_SIG
+
+        armed : entry / RecordTransition(APP_STATE_ARMED)
+        armed : entry / PUBLISH(SYS_ARMED_SIG)
+        armed : INCIDENT_DETECTED_SIG / ++activeIncidentId
+        armed : INCIDENT_DETECTED_SIG / POST(AO_Camera, CAPTURE_REQ_SIG)
+    }
+    operational --> fault : FAULT_SIG / faultCode = fe.fault_code, App_EnterFault()
+
+    fault : entry / RecordTransition(APP_STATE_FAULT)
+    fault : entry / PUBLISH(SYS_FAULT_SIG)
+    fault : Усі події ігноруються, виходу зі стану немає
+
+    note right of operational
+        Суперстан operational
+        entry / armX(CTRL_TICK_SIG, 5 мс, період 5 мс)
+        exit / disarm(CTRL_TICK_SIG)
+        CTRL_TICK_SIG / якщо UserButton_Process():
+        POST(self, BUTTON_PRESSED_SIG)
+        FAULT_SIG — спільна реакція для disarmed і armed
+    end note

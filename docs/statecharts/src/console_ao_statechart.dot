@@ -1,0 +1,34 @@
+digraph console_ao_statechart {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=14, labelloc=t, nodesep=0.45, ranksep=1.1, pad=0.3];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3f0", color="#35695c", margin="0.16,0.1"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#4a5568", fontcolor="#1a202c"];
+  label="ConsoleAO (пріоритет 3, черга 12, стек 1024 слова) — машина станів у контексті системи";
+
+  rx   [label="USART1 RX ISR\nHAL_UART_RxCpltCallback\n(QACTIVE_POST_X_FROM_ISR)", style="filled", fillcolor="#e9e4f2", color="#6b5b95"];
+  tick [label="vApplicationTickHook\nQTIMEEVT_TICK_FROM_ISR", style="filled", fillcolor="#e9e4f2", color="#6b5b95"];
+  stor [label="StorageAO"];
+  stor2 [label="StorageAO"];
+  tx1  [label="CliService: передавання\nUSART1 (YP-05)", style="filled", fillcolor="#e9e4f2", color="#6b5b95"];
+  tx2  [label="DiagUART_Printf()\nUSART2 (ST-LINK VCP)", style="filled", fillcolor="#e9e4f2", color="#6b5b95"];
+
+    init [shape=circle, label="", width=0.18, fixedsize=true, style=filled, fillcolor="#4a5568", color="#4a5568"];
+    state_active [shape=plain, style="", label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" STYLE="rounded" BGCOLOR="#eef3f0" COLOR="#35695c">
+        <TR><TD><B>active</B></TD></TR><HR/>
+        <TR><TD ALIGN="LEFT">entry / armX(TIMEOUT_SIG, 5 мс, період 5 мс)</TD></TR>
+        <TR><TD ALIGN="LEFT">exit / disarm(TIMEOUT_SIG)</TD></TR>
+        <TR><TD ALIGN="LEFT">UART_RX_LINE_SIG / CliService_Process()</TD></TR>
+        <TR><TD ALIGN="LEFT">TIMEOUT_SIG / CliService_Process()</TD></TR>
+        <TR><TD ALIGN="LEFT">LOG_PRINT_SIG / DiagUART_Printf("%s", text)</TD></TR>
+        <TR><TD ALIGN="LEFT">CLI_REPLY_SIG / CliService_OnStorageReply(), CliService_Process()</TD></TR>
+        <TR><TD ALIGN="LEFT">Інші сигнали ігноруються</TD></TR>
+      </TABLE>>];
+    init -> state_active [label="ConsoleAO_initial"];
+
+  rx   -> state_active [label="UART_RX_LINE_SIG\n(статична подія, після кожного прийнятого байта,\nкрім режимів обслуговування й експорту журналу)", style=solid];
+  tick -> state_active [label="TIMEOUT_SIG\n(QTimeEvt)", style=dotted, color="#6b5b95", fontcolor="#4b3f72"];
+  stor -> state_active [label="CLI_REPLY_SIG\n(статична подія)"];
+  state_active -> stor2 [label="CLI_CMD_REQ_SIG (TextMsgEvt)\nкоманди config, journal, photo, photos,\nseal, unseal, erase\n(CliService_Process → Cli_PostStorageCmd)"];
+  state_active -> tx1 [label="виклик", style=dotted];
+  state_active -> tx2 [label="виклик", style=dotted];
+}

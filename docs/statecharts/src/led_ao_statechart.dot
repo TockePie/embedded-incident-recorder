@@ -1,0 +1,30 @@
+digraph led_ao_statechart {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=14, labelloc=t, nodesep=0.45, ranksep=1.1, pad=0.3];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3f0", color="#35695c", margin="0.16,0.1"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#4a5568", fontcolor="#1a202c"];
+  label="LedAO (пріоритет 2, черга 6, стек 256 слів) — машина станів у контексті системи";
+
+  tick [label="vApplicationTickHook\nQTIMEEVT_TICK_FROM_ISR", style="filled", fillcolor="#e9e4f2", color="#6b5b95"];
+  ctrl [label="ControllerAO"];
+  imu  [label="ImuAO"];
+  svc  [label="LedService\n(світлодіоди)", style="filled", fillcolor="#e9e4f2", color="#6b5b95"];
+
+    init [shape=circle, label="", width=0.18, fixedsize=true, style=filled, fillcolor="#4a5568", color="#4a5568"];
+    state_running [shape=plain, style="", label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" STYLE="rounded" BGCOLOR="#eef3f0" COLOR="#35695c">
+        <TR><TD><B>running</B></TD></TR><HR/>
+        <TR><TD ALIGN="LEFT">entry / armX(LED_TICK_SIG, 10 мс, період 10 мс)</TD></TR>
+        <TR><TD ALIGN="LEFT">exit / disarm(LED_TICK_SIG)</TD></TR>
+        <TR><TD ALIGN="LEFT">SYS_DISARMED_SIG / sysState = APP_STATE_DISARMED</TD></TR>
+        <TR><TD ALIGN="LEFT">SYS_ARMED_SIG / sysState = APP_STATE_ARMED</TD></TR>
+        <TR><TD ALIGN="LEFT">SYS_FAULT_SIG / sysState = APP_STATE_FAULT</TD></TR>
+        <TR><TD ALIGN="LEFT">INCIDENT_DETECTED_SIG / LedService_TriggerIncidentPattern()</TD></TR>
+        <TR><TD ALIGN="LEFT">LED_TICK_SIG / LedService_Update(sysState)</TD></TR>
+      </TABLE>>];
+    init -> state_running [label="LedAO_initial /\nsubscribe(SYS_DISARMED_SIG, SYS_ARMED_SIG,\nSYS_FAULT_SIG, INCIDENT_DETECTED_SIG)"];
+
+  tick -> state_running [label="LED_TICK_SIG\n(QTimeEvt)", style=dotted, color="#6b5b95", fontcolor="#4b3f72"];
+  ctrl -> state_running [label="SYS_ARMED_SIG\nSYS_DISARMED_SIG\nSYS_FAULT_SIG", style=dashed, color="#2e7d4f", fontcolor="#2e7d4f"];
+  imu  -> state_running [label="INCIDENT_DETECTED_SIG\n(IncidentEvt)", style=dashed, color="#2e7d4f", fontcolor="#2e7d4f"];
+  state_running -> svc [label="LedService_Update()\nLedService_TriggerIncidentPattern()", style=dotted];
+}

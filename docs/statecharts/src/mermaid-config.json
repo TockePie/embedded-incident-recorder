@@ -1,0 +1,29 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "DejaVu Sans, Arial, sans-serif",
+    "fontSize": "14px",
+    "primaryColor": "#eef3f0",
+    "primaryBorderColor": "#35695c",
+    "primaryTextColor": "#1d2b27",
+    "secondaryColor": "#fff4dc",
+    "tertiaryColor": "#f6f7f9",
+    "lineColor": "#4a5568",
+    "noteBkgColor": "#fff8e6",
+    "noteBorderColor": "#c9a227",
+    "noteTextColor": "#3a3320",
+    "labelBackground": "#ffffff",
+    "transitionLabelColor": "#222222",
+    "altBackground": "#f3f6f4",
+    "actorBkg": "#eef3f0",
+    "actorBorder": "#35695c",
+    "actorTextColor": "#1d2b27",
+    "signalColor": "#2d3748",
+    "signalTextColor": "#1a202c",
+    "activationBkgColor": "#d9ebe4",
+    "activationBorderColor": "#35695c",
+    "sequenceNumberColor": "#ffffff"
+  },
+  "state": { "useMaxWidth": false },
+  "sequence": { "useMaxWidth": false, "mirrorActors": false, "wrap": false }
+}

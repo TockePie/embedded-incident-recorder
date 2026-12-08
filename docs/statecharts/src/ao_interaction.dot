@@ -1,0 +1,46 @@
+digraph ao_interaction {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=14, labelloc=t, nodesep=0.7, ranksep=1.0, pad=0.3, splines=true,
+         label="Взаємодія активних об'єктів QP/C (пріоритет: більше число — вищий пріоритет)"];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3f0", color="#35695c", margin="0.16,0.1"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#4a5568", fontcolor="#1a202c"];
+
+  usart1 [label="USART1 RX ISR\n(NVIC 7)\nHAL_UART_RxCpltCallback", style=filled, fillcolor="#e9e4f2", color="#6b5b95"];
+  tick   [label="SysTick → vApplicationTickHook\nQTIMEEVT_TICK_FROM_ISR\n(часові події всіх AO)", style=filled, fillcolor="#e9e4f2", color="#6b5b95"];
+  btn    [label="Кнопка B1 (PC13)\nопитування GPIO", style=filled, fillcolor="#e9e4f2", color="#6b5b95"];
+
+  Imu        [label="ImuAO\nпріоритет 7 · черга 8 · стек 384\nIMU_TICK_SIG 5 мс"];
+  Storage    [label="StorageAO\nпріоритет 6 · черга 12 · стек 1024\nSTORAGE_TICK_SIG 5 мс / 2 мс"];
+  Controller [label="ControllerAO\nпріоритет 5 · черга 10 · стек 384\nCTRL_TICK_SIG 5 мс · ієрархічна МС"];
+  Camera     [label="CameraAO\nпріоритет 4 · черга 6 · стек 384\nCAM_POLL_SIG 2 мс · TIMEOUT_SIG 500 мс / 3000 мс"];
+  Console    [label="ConsoleAO\nпріоритет 3 · черга 12 · стек 1024\nTIMEOUT_SIG 5 мс"];
+  Led        [label="LedAO\nпріоритет 2 · черга 6 · стек 256\nLED_TICK_SIG 10 мс"];
+  Health     [label="HealthAO\nпріоритет 1 · черга 6 · стек 384\nHEALTH_TICK_SIG 100 мс"];
+
+  tick -> Controller [style=dotted, color="#6b5b95", fontcolor="#4b3f72", label="часові події\n(QTimeEvt)"];
+  btn -> Controller  [style=dotted, color="#6b5b95", fontcolor="#4b3f72", label="UserButton_Process()"];
+  usart1 -> Console  [color="#6b5b95", fontcolor="#4b3f72", label="UART_RX_LINE_SIG\nQACTIVE_POST_X_FROM_ISR"];
+
+  Controller -> Controller [label="BUTTON_PRESSED_SIG"];
+  Controller -> Camera  [label="CAPTURE_REQ_SIG"];
+  Camera -> Storage     [label="FRAME_READY_SIG\n(FrameEvt)"];
+  Storage -> Camera     [label="FRAME_SAVED_SIG\n(FrameSavedEvt)"];
+  Storage -> Controller [label="FAULT_SIG\n(FaultEvt)"];
+  Console -> Storage    [label="CLI_CMD_REQ_SIG\n(TextMsgEvt)"];
+  Storage -> Console    [label="CLI_REPLY_SIG"];
+
+  Imu -> Controller [style=dashed, color="#2e7d4f", fontcolor="#2e7d4f", label="INCIDENT_DETECTED_SIG"];
+  Imu -> Led        [style=dashed, color="#2e7d4f", fontcolor="#2e7d4f", label="INCIDENT_DETECTED_SIG"];
+  Controller -> Imu    [style=dashed, color="#2e7d4f", fontcolor="#2e7d4f", label="SYS_ARMED_SIG\nSYS_DISARMED_SIG\nSYS_FAULT_SIG"];
+  Controller -> Led    [style=dashed, color="#2e7d4f", fontcolor="#2e7d4f", label="SYS_ARMED_SIG\nSYS_DISARMED_SIG\nSYS_FAULT_SIG"];
+  Controller -> Health [style=dashed, color="#2e7d4f", fontcolor="#2e7d4f", label="SYS_ARMED_SIG\nSYS_DISARMED_SIG"];
+  Storage -> Imu       [style=dashed, color="#2e7d4f", fontcolor="#2e7d4f", label="CONFIG_UPDATED_SIG\n(ConfigEvt)"];
+
+  legend [shape=plain, style="", label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="2" CELLPADDING="3" COLOR="#8a8f98" BGCOLOR="white">
+      <TR><TD ALIGN="LEFT"><B>Умовні позначення</B></TD></TR>
+      <TR><TD ALIGN="LEFT">суцільна стрілка — QACTIVE_POST (пряме надсилання)</TD></TR>
+      <TR><TD ALIGN="LEFT"><FONT COLOR="#2e7d4f">штрихова зелена — QACTIVE_PUBLISH (публікація-підписка)</FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><FONT COLOR="#4b3f72">пунктирна фіолетова — переривання, хук тіку, опитування GPIO</FONT></TD></TR>
+    </TABLE>>];
+  Health -> legend [style=invis];
+}

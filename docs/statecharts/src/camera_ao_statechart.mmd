@@ -1,0 +1,37 @@
+---
+title: CameraAO (пріоритет 4) — машина станів
+---
+stateDiagram-v2
+    direction TB
+    state "idle" as idle
+    state "capturing" as capturing
+    state "waiting_storage" as waiting_storage
+    state poll_done <<choice>>
+    [*] --> idle : CameraAO_initial
+
+    idle : entry / armX(CAM_POLL_SIG, 2 мс, період 2 мс)
+    idle : entry / recall(deferQueue)
+    idle : exit / disarm(CAM_POLL_SIG)
+    idle : CAM_POLL_SIG [DvpCapture_IsBusy] / DvpCapture_Process()
+    idle : CAPTURE_REQ_SIG [DvpCapture_Start != OK] / (нічого)
+    idle : Ігноруються: TIMEOUT_SIG, FRAME_SAVED_SIG
+
+    capturing : entry / armX(CAM_POLL_SIG, 2 мс, період 2 мс)
+    capturing : entry / armX(TIMEOUT_SIG, 500 мс, одноразово)
+    capturing : exit / disarm(CAM_POLL_SIG), disarm(TIMEOUT_SIG)
+    capturing : CAM_POLL_SIG / DvpCapture_Process(), якщо ще busy — внутрішній перехід
+    capturing : CAPTURE_REQ_SIG / defer(deferQueue)
+    capturing : Ігнорується: FRAME_SAVED_SIG
+
+    waiting_storage : entry / armX(TIMEOUT_SIG, 3000 мс, одноразово)
+    waiting_storage : exit / disarm(TIMEOUT_SIG)
+    waiting_storage : CAPTURE_REQ_SIG / defer(deferQueue)
+    waiting_storage : Ігнорується: CAM_POLL_SIG
+
+    idle --> capturing : CAPTURE_REQ_SIG [DvpCapture_Start == OK]
+    capturing --> poll_done : CAM_POLL_SIG /<br/>DvpCapture_Process()
+    poll_done --> waiting_storage : [не busy, кадр завершено,<br/>результат OK, кадр непорожній] /<br/>Q_NEW(FrameEvt), ++captureCount,<br/>POST(AO_Storage, FRAME_READY_SIG)
+    poll_done --> idle : [не busy, інакше]
+    capturing --> idle : TIMEOUT_SIG
+    waiting_storage --> idle : FRAME_SAVED_SIG
+    waiting_storage --> idle : TIMEOUT_SIG

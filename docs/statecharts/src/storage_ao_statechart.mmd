@@ -1,0 +1,33 @@
+---
+title: StorageAO (пріоритет 6) — машина станів
+---
+stateDiagram-v2
+    direction TB
+    state "idle" as idle
+    state "writing_photo" as writing_photo
+    [*] --> idle : StorageAO_initial / lastConfigGen = ConfigService generation
+
+    idle : entry / armX(STORAGE_TICK_SIG, 5 мс, період 5 мс)
+    idle : exit / disarm(STORAGE_TICK_SIG)
+    idle : STORAGE_TICK_SIG / ServiceBackground()
+    idle : CLI_CMD_REQ_SIG / CliService_ExecuteStorageCommand(text)
+    idle : FRAME_READY_SIG [BeginWrite != OK або стан != WRITING] / Q_NEW(FrameSavedEvt), POST(AO_Camera, FRAME_SAVED_SIG)
+
+    writing_photo : entry / armX(STORAGE_TICK_SIG, 2 мс, період 2 мс)
+    writing_photo : exit / disarm(STORAGE_TICK_SIG)
+    writing_photo : STORAGE_TICK_SIG [PhotoStore ще WRITING] / ServiceBackground()
+    writing_photo : CLI_CMD_REQ_SIG / CliService_ExecuteStorageCommand(text)
+    writing_photo : Ігнорується: FRAME_READY_SIG
+
+    idle --> writing_photo : FRAME_READY_SIG [BeginWrite == OK і стан WRITING] / activeIncidentId = fe.incident_id
+    writing_photo --> idle : STORAGE_TICK_SIG [PhotoStore більше не WRITING] / ServiceBackground(), Q_NEW(FrameSavedEvt: OK якщо READY, інакше IO_ERROR), POST(AO_Camera, FRAME_SAVED_SIG)
+
+    note right of idle
+        ServiceBackground() (в обох станах):
+        ConfigService_Process, StorageMaintenance_Process
+        помилка збереження конфігурації або обслуговування:
+        POST(AO_Controller, FAULT_SIG)
+        нова generation конфігурації: PUBLISH(CONFIG_UPDATED_SIG)
+        IncidentJournal_Process, PhotoStore_Process
+        CliService_ProcessStorage
+    end note

@@ -1,0 +1,22 @@
+---
+title: Перехід у стан FAULT після помилки сховища
+---
+sequenceDiagram
+    autonumber
+    participant S as StorageAO (6)
+    participant C as ControllerAO (5)
+    participant I as ImuAO (7)
+    participant L as LedAO (2)
+
+    Note over S: STORAGE_TICK_SIG: ServiceBackground()
+    Note over S: ConfigService_GetSaveStatus() == CONFIG_SAVE_ERROR<br/>або StorageMaintenance_GetStatus() == STORAGE_MAINTENANCE_ERROR
+    S->>C: POST FAULT_SIG (FaultEvt: fault_code)
+    Note over S: коди: APP_FAULT_CONFIG_SAVE 0x00030002,<br/>APP_FAULT_STORAGE_MAINTENANCE 0x00030003
+    Note over C: operational (disarmed або armed): faultCode = fault_code, App_EnterFault()
+    Note over C: → fault, exit operational: disarm(CTRL_TICK_SIG)
+    Note over C: entry fault: RecordTransition(APP_STATE_FAULT)
+    C-->>I: PUBLISH SYS_FAULT_SIG
+    C-->>L: PUBLISH SYS_FAULT_SIG
+    Note over I: isArmed = false
+    Note over L: sysState = APP_STATE_FAULT
+    Note over C: у стані fault усі наступні події ігноруються

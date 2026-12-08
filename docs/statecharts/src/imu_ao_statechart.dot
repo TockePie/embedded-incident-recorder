@@ -1,0 +1,37 @@
+digraph imu_ao_statechart {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=14, labelloc=t, nodesep=0.45, ranksep=1.1, pad=0.3];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3f0", color="#35695c", margin="0.16,0.1"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#4a5568", fontcolor="#1a202c"];
+  label="ImuAO (пріоритет 7, черга 8, стек 384 слова) — машина станів у контексті системи";
+
+  tick  [label="vApplicationTickHook\nQTIMEEVT_TICK_FROM_ISR", style="filled", fillcolor="#e9e4f2", color="#6b5b95"];
+  ctrl  [label="ControllerAO"];
+  stor  [label="StorageAO"];
+  ctrl2 [label="ControllerAO"];
+  led   [label="LedAO"];
+  svc   [label="ImuService_RunOnce()\nMPU-6050 (I2C1)", style="filled", fillcolor="#e9e4f2", color="#6b5b95"];
+  det   [label="IncidentDetector_ProcessSample()", style="filled", fillcolor="#e9e4f2", color="#6b5b95"];
+
+    init [shape=circle, label="", width=0.18, fixedsize=true, style=filled, fillcolor="#4a5568", color="#4a5568"];
+    state_running [shape=plain, style="", label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" STYLE="rounded" BGCOLOR="#eef3f0" COLOR="#35695c">
+        <TR><TD><B>running</B></TD></TR><HR/>
+        <TR><TD ALIGN="LEFT">entry / armX(IMU_TICK_SIG, 5 мс, період 5 мс)</TD></TR>
+        <TR><TD ALIGN="LEFT">exit / disarm(IMU_TICK_SIG)</TD></TR>
+        <TR><TD ALIGN="LEFT">SYS_ARMED_SIG / isArmed = true</TD></TR>
+        <TR><TD ALIGN="LEFT">SYS_DISARMED_SIG / isArmed = false</TD></TR>
+        <TR><TD ALIGN="LEFT">SYS_FAULT_SIG / isArmed = false</TD></TR>
+        <TR><TD ALIGN="LEFT">CONFIG_UPDATED_SIG / cfg = ce.cfg, hasConfig = true</TD></TR>
+        <TR><TD ALIGN="LEFT">IMU_TICK_SIG / ImuService_RunOnce(), IncidentDetector_ProcessSample()</TD></TR>
+        <TR><TD ALIGN="LEFT">IMU_TICK_SIG [сума лічильників подій змінилась] /<BR ALIGN="LEFT"/>Q_NEW(IncidentEvt), PUBLISH(INCIDENT_DETECTED_SIG)</TD></TR>
+      </TABLE>>];
+    init -> state_running [label="ImuAO_initial /\nConfigService_Get(),\nsubscribe(SYS_ARMED_SIG, SYS_DISARMED_SIG,\nSYS_FAULT_SIG, CONFIG_UPDATED_SIG)"];
+
+  tick -> state_running [label="IMU_TICK_SIG\n(QTimeEvt)", style=dotted, color="#6b5b95", fontcolor="#4b3f72"];
+  ctrl -> state_running [label="SYS_ARMED_SIG\nSYS_DISARMED_SIG\nSYS_FAULT_SIG", style=dashed, color="#2e7d4f", fontcolor="#2e7d4f"];
+  stor -> state_running [label="CONFIG_UPDATED_SIG\n(ConfigEvt)", style=dashed, color="#2e7d4f", fontcolor="#2e7d4f"];
+  state_running -> ctrl2 [label="INCIDENT_DETECTED_SIG\n(IncidentEvt)", style=dashed, color="#2e7d4f", fontcolor="#2e7d4f"];
+  state_running -> led   [label="INCIDENT_DETECTED_SIG\n(IncidentEvt)", style=dashed, color="#2e7d4f", fontcolor="#2e7d4f"];
+  state_running -> svc [label="виклик", style=dotted];
+  state_running -> det [label="виклик", style=dotted];
+}

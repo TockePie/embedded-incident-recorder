@@ -1,0 +1,18 @@
+---
+title: Команда CLI до сховища (config, journal, photo, photos, seal, unseal, erase)
+---
+sequenceDiagram
+    autonumber
+    participant U as USART1 RX ISR
+    participant O as ConsoleAO (3)
+    participant S as StorageAO (6)
+
+    U->>U: HAL_UART_RxCpltCallback: байт → кільцевий буфер RX
+    U->>O: QACTIVE_POST_X_FROM_ISR UART_RX_LINE_SIG (після кожного байта)
+    Note over O: CliService_Process(): розбір рядка з буфера RX
+    Note over O: рядок повний, команда належить до команд сховища (Cli_IsStorageCommand)
+    O->>S: POST CLI_CMD_REQ_SIG (TextMsgEvt: text)
+    Note over S: CliService_ExecuteStorageCommand(text)
+    S->>O: POST CLI_REPLY_SIG
+    Note over O: CliService_OnStorageReply(), CliService_Process()
+    Note over O: інші команди CLI (Cli_IsStorageCommand == false) виконуються в ConsoleAO

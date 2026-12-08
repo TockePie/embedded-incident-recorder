@@ -1,0 +1,33 @@
+---
+title: Перемикання DISARMED ↔ ARMED кнопкою
+---
+sequenceDiagram
+    autonumber
+    participant B as Кнопка B1 (PC13)
+    participant C as ControllerAO (5)
+    participant I as ImuAO (7)
+    participant L as LedAO (2)
+    participant H as HealthAO (1)
+
+    Note over C: CTRL_TICK_SIG кожні 5 мс: UserButton_Process(HAL_GetTick())
+    B-->>C: натискання (опитування GPIO, усунення брязкоту)
+    C->>C: POST BUTTON_PRESSED_SIG
+    Note over C: disarmed: BUTTON_PRESSED_SIG [ControllerAO_CanArm()]
+    alt збереження конфігурації, обслуговування сховища і CLI-блокування неактивні
+        Note over C: disarmed → armed, entry: RecordTransition(APP_STATE_ARMED)
+        C-->>I: PUBLISH SYS_ARMED_SIG
+        C-->>L: PUBLISH SYS_ARMED_SIG
+        C-->>H: PUBLISH SYS_ARMED_SIG
+        Note over I: isArmed = true
+        Note over L: sysState = APP_STATE_ARMED
+        Note over H: сигнал не обробляється
+    else умова не виконана
+        Note over C: подію оброблено без переходу, стан disarmed
+    end
+
+    Note over C: повторне натискання: armed → disarmed
+    C-->>I: PUBLISH SYS_DISARMED_SIG
+    C-->>L: PUBLISH SYS_DISARMED_SIG
+    C-->>H: PUBLISH SYS_DISARMED_SIG
+    Note over I: isArmed = false
+    Note over L: sysState = APP_STATE_DISARMED

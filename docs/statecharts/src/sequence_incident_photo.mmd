@@ -1,0 +1,41 @@
+---
+title: Інцидент у стані ARMED — реєстрація, фотографування і збереження кадру
+---
+sequenceDiagram
+    autonumber
+    participant I as ImuAO (7)
+    participant C as ControllerAO (5), armed
+    participant L as LedAO (2)
+    participant K as CameraAO (4)
+    participant S as StorageAO (6)
+
+    Note over I: IMU_TICK_SIG кожні 5 мс: ImuService_RunOnce(), IncidentDetector_ProcessSample()
+    Note over I: сума лічильників подій змінилась → Q_NEW(IncidentEvt)
+    I-->>C: PUBLISH INCIDENT_DETECTED_SIG
+    I-->>L: PUBLISH INCIDENT_DETECTED_SIG
+    Note over L: LedService_TriggerIncidentPattern()
+    Note over C: ++activeIncidentId
+    C->>K: POST CAPTURE_REQ_SIG
+    Note over K: idle: DvpCapture_Start == OK → capturing, armX(TIMEOUT_SIG, 500 мс)
+
+    rect rgb(243, 247, 245)
+    Note over K: CAM_POLL_SIG кожні 2 мс: DvpCapture_Process() до завершення кадру.<br/>ImuAO (7) і StorageAO (6) мають вищий пріоритет і витісняють CameraAO (4)
+    end
+
+    opt новий інцидент, поки CameraAO у capturing або waiting_storage
+        I-->>C: PUBLISH INCIDENT_DETECTED_SIG
+        C->>K: POST CAPTURE_REQ_SIG
+        Note over K: defer(deferQueue)
+    end
+
+    K->>S: POST FRAME_READY_SIG (FrameEvt: buf, len, incident_id)
+    Note over K: capturing → waiting_storage, armX(TIMEOUT_SIG, 3000 мс)
+    Note over S: idle: PhotoStore_BeginWrite() OK → writing_photo, STORAGE_TICK_SIG 2 мс
+
+    rect rgb(243, 247, 245)
+    Note over S: STORAGE_TICK_SIG кожні 2 мс: ServiceBackground() поки PhotoStore у стані WRITING
+    end
+
+    S->>K: POST FRAME_SAVED_SIG (FrameSavedEvt: incident_id, status)
+    Note over S: writing_photo → idle, STORAGE_TICK_SIG знову 5 мс
+    Note over K: waiting_storage → idle, recall(deferQueue)

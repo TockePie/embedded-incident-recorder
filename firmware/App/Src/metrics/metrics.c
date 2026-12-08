@@ -1,5 +1,6 @@
 #include "metrics/metrics.h"
 #include "metrics/metrics_config.h"
+#include "metrics/qp_metrics.h"
 
 #include "stm32f4xx.h"
 #include "main.h"
@@ -221,6 +222,8 @@ bool Metrics_ProbeInit(void) {
 
 	gpio.Pin = GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_10;
 	HAL_GPIO_Init(GPIOB, &gpio);
+
+	QpMetrics_Init();
 
 	s_probe_initialized = true;
 	return true;

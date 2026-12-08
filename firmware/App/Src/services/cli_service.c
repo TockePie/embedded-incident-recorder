@@ -1386,11 +1386,16 @@ static void Cli_HandleRtos(char *arguments) {
 		Cli_PrintRtosCost();
 	} else if (strcmp(arguments, "locks") == 0) {
 		Cli_PrintRtosLocks();
+	} else if (strcmp(arguments, "queues") == 0) {
+		QpMetrics_Dump(Cli_TxWrite);
+	} else if (strcmp(arguments, "queues reset") == 0) {
+		QpMetrics_Reset();
+		Cli_TxWrite("[QUEUE] reset\r\n");
 	} else if ((strncmp(arguments, "trace", 5) == 0)
 			&& ((arguments[5] == '\0') || (isspace((unsigned char) arguments[5]) != 0))) {
 		Cli_HandleRtosTrace(&arguments[5]);
 	} else {
-		Cli_TxWrite("Usage: rtos tasks|stacks|heap|cost|locks|trace start|stop|dump [from]\r\n");
+		Cli_TxWrite("Usage: rtos tasks|stacks|heap|cost|locks|queues|queues reset|trace start|stop|dump [from]\r\n");
 	}
 }
 

@@ -11,6 +11,8 @@
 
 #include "metrics/metrics_config.h"
 
+#include "metrics/qp_metrics.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif

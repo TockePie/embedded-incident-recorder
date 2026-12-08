@@ -47,6 +47,8 @@ CATEGORY_RULES = [
     (lambda p: "/App/Src/drivers/" in p, "App: drivers"),
     (lambda p: "/App/Src/app/" in p, "App: app / rtos"),
     (lambda p: "/App/Src/bsp/" in p or "/App/Src/utils/" in p, "App: bsp / utils"),
+    (lambda p: "/Middlewares/qpc/" in p, "QP/C framework"),
+    (lambda p: "/App/Src/ao/" in p, "App: active objects"),
     (lambda p: "/Core/" in p, "Core (CubeMX)"),
     (lambda p: ".a(" in p or "libgcc" in p or "libc" in p or "libm" in p
      or "libnosys" in p or p.startswith("/usr/"), "C library / libgcc"),

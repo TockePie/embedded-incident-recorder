@@ -91,9 +91,28 @@ extern void RtosMetrics_OnSwitchedOut(void);
 extern void RtosMetrics_OnSwitchedIn(uint32_t task_number);
 #endif
 #define traceTASK_SWITCHED_OUT()            RtosMetrics_OnSwitchedOut()
+#if (METRICS_QP_TRACE_ENABLE != 0U)
+#define traceTASK_SWITCHED_IN() do { \
+	RtosMetrics_OnSwitchedIn((uint32_t)pxCurrentTCB->uxTCBNumber); \
+	QpMetrics_PrioPins((uint32_t)pxCurrentTCB->uxPriority); \
+} while (0)
+#else
 #define traceTASK_SWITCHED_IN()             RtosMetrics_OnSwitchedIn((uint32_t)pxCurrentTCB->uxTCBNumber)
+#endif
 #else
 #define configGENERATE_RUN_TIME_STATS       0
+#endif
+
+/* QP/C build: queue wait / fill statistics (qp_metrics.c). */
+#if (METRICS_QP_TRACE_ENABLE != 0U)
+#ifndef __ASSEMBLER__
+extern void QpMetrics_PrioPins(uint32_t prio);
+extern void QpMetrics_OnQueueSend(const void *queue, uint32_t length);
+extern void QpMetrics_OnQueueReceive(const void *queue);
+#endif
+#define traceQUEUE_SEND(pxQueue)           QpMetrics_OnQueueSend((pxQueue), (uint32_t)(pxQueue)->uxLength)
+#define traceQUEUE_SEND_FROM_ISR(pxQueue)  QpMetrics_OnQueueSend((pxQueue), (uint32_t)(pxQueue)->uxLength)
+#define traceQUEUE_RECEIVE(pxQueue)        QpMetrics_OnQueueReceive((pxQueue))
 #endif
 
 /* API inclusion */

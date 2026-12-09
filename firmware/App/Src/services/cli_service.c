@@ -2903,7 +2903,7 @@ static QEvt const s_uartRxEvt = QEVT_INITIALIZER(UART_RX_LINE_SIG);
 static void Cli_PostRxEventFromISR(void) {
 	if ((AO_Console != (QActive *)0) && (AO_Console->eQueue != (QueueHandle_t)0)) {
 		BaseType_t woken = pdFALSE;
-		(void)QACTIVE_POST_X_FROM_ISR(AO_Console, &s_uartRxEvt, 1U, &woken, (void *)0);
+		(void)QACTIVE_POST_X_FROM_ISR(AO_Console, &s_uartRxEvt, 8U, &woken, (void *)0);
 		portYIELD_FROM_ISR(woken);
 	}
 }

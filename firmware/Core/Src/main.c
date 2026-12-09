@@ -76,10 +76,10 @@ static StackType_t s_healthStk[384];
 static QEvtPtr     s_consoleQSto[32];
 static StackType_t s_consoleStk[1024];
 
-static QEvtPtr     s_ledQSto[8];
+static QEvtPtr     s_ledQSto[16];
 static StackType_t s_ledStk[256];
 
-static QEvtPtr     s_ctrlQSto[16];
+static QEvtPtr     s_ctrlQSto[24];
 static StackType_t s_ctrlStk[384];
 
 static QF_MPOOL_EL(IncidentEvt)  s_smallPoolSto[12];
@@ -89,10 +89,10 @@ static QF_MPOOL_EL(TextMsgEvt)   s_largePoolSto[16];
 static QEvtPtr     s_imuQSto[24];
 static StackType_t s_imuStk[384];
 
-static QEvtPtr     s_camQSto[8];
+static QEvtPtr     s_camQSto[48];
 static StackType_t s_camStk[384];
 
-static QEvtPtr     s_storageQSto[16];
+static QEvtPtr     s_storageQSto[32];
 static StackType_t s_storageStk[1024];
 /* USER CODE END 0 */
 

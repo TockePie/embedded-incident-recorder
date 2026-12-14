@@ -35,6 +35,7 @@ static QState ControllerAO_fault(ControllerAO * const me, QEvt const * const e);
 
 static void ControllerAO_RecordTransition(ControllerAO * const me, AppState_t next_state)
 {
+    App_SetState(next_state);
     if (me->currentState != next_state) {
         uint32_t const arg = ((uint32_t)me->currentState << 16U) | (uint32_t)next_state;
         me->currentState = next_state;

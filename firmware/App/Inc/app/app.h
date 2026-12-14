@@ -22,6 +22,9 @@ SelfTestOverallStatus_t App_GetStartupStatus(void);
 /** Return the current application state. */
 AppState_t App_GetState(void);
 
+/** Synchronize the global application state with ControllerAO. */
+void App_SetState(AppState_t state);
+
 /** Enter the latched FAULT state until reset or explicit recovery. */
 void App_EnterFault(uint32_t fault_code);
 

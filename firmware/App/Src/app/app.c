@@ -40,6 +40,7 @@
 static SelfTestOverallStatus_t s_startup_status = SELF_TEST_OVERALL_FAIL;
 static AppScheduler_t s_scheduler;
 static AppStateManager_t s_state_manager;
+static volatile AppState_t s_ao_state = APP_STATE_DISARMED;
 static bool s_initialized;
 static uint32_t s_led_event_total;
 
@@ -134,6 +135,7 @@ void App_Init(void) {
 	s_led_event_total = 0U;
 	IncidentDetector_Init();
 	AppState_Init(&s_state_manager);
+	s_ao_state = APP_STATE_DISARMED;
 	AppScheduler_Init(&s_scheduler);
 	LedService_Init();
 
@@ -293,10 +295,22 @@ SelfTestOverallStatus_t App_GetStartupStatus(void) {
 }
 
 AppState_t App_GetState(void) {
-	return AppState_Get(&s_state_manager);
+	if (AppState_Get(&s_state_manager) == APP_STATE_FAULT) {
+		return APP_STATE_FAULT;
+	}
+	return s_ao_state;
+}
+
+void App_SetState(AppState_t state) {
+	if (state == APP_STATE_FAULT) {
+		App_EnterFault(0U);
+	} else {
+		s_ao_state = state;
+	}
 }
 
 void App_EnterFault(uint32_t fault_code) {
+	s_ao_state = APP_STATE_FAULT;
 	if (AppState_Get(&s_state_manager) != APP_STATE_FAULT) {
 		AppState_EnterFault(&s_state_manager, fault_code);
 		(void) Metrics_EventPush(METRICS_EVENT_FAULT_ENTERED, fault_code);

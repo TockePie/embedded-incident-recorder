@@ -1,0 +1,46 @@
+
+IR> qstat
+[QSTAT] pools_min_free small=12 medium=7 large=15
+[QSTAT] ao=HealthAO     prio=1 queue_free=16
+[QSTAT] ao=LedAO        prio=2 queue_free=16
+[QSTAT] ao=ConsoleAO    prio=3 queue_free=18
+[QSTAT] ao=CameraAO     prio=4 queue_free=48
+[QSTAT] ao=ControllerAO prio=5 queue_free=24
+[QSTAT] ao=StorageAO    prio=6 queue_free=32
+[QSTAT] ao=ImuAO        prio=7 queue_free=24
+IR> rtos locks
+[RTOS] LOCK name=flash holds=0 hold_max_us=0 hold_avg_us=0
+[RTOS] LOCK name=diag_uart holds=0 hold_max_us=0 hold_avg_us=0
+[RTOS] LOCK name=state holds=0 hold_max_us=0 hold_avg_us=0
+[RTOS] wait = time from asking for the lock to getting it (inversion shows here); hold = time the owner keeps it.
+IR> 
+IR> metrics
+[METRICS] measured_work_load current=0.0% average=0.0% max=0.0% windows=0
+[METRICS] loop count=0 min_us=0 avg_us=0 max_us=0
+[METRICS] button               n=0 min_us=0 avg_us=0 max_us=0 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] state_manager        n=0 min_us=0 avg_us=0 max_us=0 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] led                  n=0 min_us=0 avg_us=0 max_us=0 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] cli                  n=0 min_us=0 avg_us=0 max_us=0 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] config               n=295510 min_us=2 avg_us=2 max_us=462 jitter_n=295509 jitter_min=-4965 jitter_avg=0 jitter_max=5865 missed=1
+[METRICS] journal              n=295510 min_us=3 avg_us=7 max_us=10841 jitter_n=295509 jitter_min=-4968 jitter_avg=0 jitter_max=5868 missed=1
+[METRICS] health_monitor       n=0 min_us=0 avg_us=0 max_us=0 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] foreground_camera    n=0 min_us=0 avg_us=0 max_us=0 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] foreground_imu       n=295510 min_us=1567 avg_us=1567 max_us=1574 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] foreground_detector  n=295510 min_us=1 avg_us=7 max_us=19 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] load sums measured work regions; it is not full hardware CPU utilization.
+IR> qstat
+[QSTAT] pools_min_free small=12 medium=7 large=15
+[QSTAT] ao=HealthAO     prio=1 queue_free=16
+[QSTAT] ao=LedAO        prio=2 queue_free=16
+[QSTAT] ao=ConsoleAO    prio=3 queue_free=32
+[QSTAT] ao=CameraAO     prio=4 queue_free=48
+[QSTAT] ao=ControllerAO prio=5 queue_free=24
+[QSTAT] ao=StorageAO    prio=6 queue_free=32
+[QSTAT] ao=ImuAO        prio=7 queue_free=24
+IR> metrics events
+[METRICS] events queued=4 dropped=0
+[METRIC_EVENT] t_us=1474949633 id=button_press arg=1
+[METRIC_EVENT] t_us=1474949645 id=state_change arg=65536
+[METRIC_EVENT] t_us=1477419618 id=button_press arg=0
+[METRIC_EVENT] t_us=1477419631 id=state_change arg=1
+IR> 

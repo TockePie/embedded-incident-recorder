@@ -1,0 +1,240 @@
+
+IR> rtos trace start
+[RTOS] trace started: records the first 256 task switches.
+IR> 
+IR> rtos trace stop
+[RTOS] trace stopped: 256 entries.
+IR> rtos trace dump
+[RTOS] TRACE n=256 dropped=1 core_hz=100000000
+[RTOS] SWITCH_IN idx=0 cycles=3993105883 task=3 name=LedAO
+[RTOS] SWITCH_IN idx=1 cycles=3993107408 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=2 cycles=3993109088 task=3 name=LedAO
+[RTOS] SWITCH_IN idx=3 cycles=3993110843 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=4 cycles=3993307201 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=5 cycles=3993309034 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=6 cycles=3993408195 task=6 name=ImuAO
+[RTOS] SWITCH_IN idx=7 cycles=3993569523 task=5 name=StorageAO
+[RTOS] SWITCH_IN idx=8 cycles=3993573827 task=4 name=ControllerAO
+[RTOS] SWITCH_IN idx=9 cycles=3993575590 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=10 cycles=3993577371 task=2 name=ConsoleAO
+[RTOS] SWITCH_IN idx=11 cycles=3993579227 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=12 cycles=3993707335 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=13 cycles=3993709029 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=14 cycles=3993908814 task=6 name=ImuAO
+[RTOS] SWITCH_IN idx=15 cycles=3994070088 task=5 name=StorageAO
+[RTOS] SWITCH_IN idx=16 cycles=3994074303 task=4 name=ControllerAO
+[RTOS] SWITCH_IN idx=17 cycles=3994076066 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=18 cycles=3994077709 task=2 name=ConsoleAO
+[RTOS] SWITCH_IN idx=19 cycles=3994079539 task=3 name=LedAO
+[RTOS] SWITCH_IN idx=20 cycles=3994081297 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=21 cycles=3994107202 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=22 cycles=3994108900 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=23 cycles=3994307162 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=24 cycles=3994308860 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=25 cycles=3994408195 task=6 name=ImuAO
+[RTOS] SWITCH_IN idx=26 cycles=3994569354 task=5 name=StorageAO
+[RTOS] SWITCH_IN idx=27 cycles=3994573671 task=4 name=ControllerAO
+[RTOS] SWITCH_IN idx=28 cycles=3994575434 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=29 cycles=3994577077 task=2 name=ConsoleAO
+[RTOS] SWITCH_IN idx=30 cycles=3994578944 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=31 cycles=3994707163 task=7 name=CameraAO
+[RTOS] 224 entries remain; run 'rtos trace dump 32' to continue.
+IR> rtos trace dump 32
+[RTOS] TRACE n=256 dropped=1 core_hz=100000000
+[RTOS] SWITCH_IN idx=32 cycles=3994708861 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=33 cycles=3994908814 task=6 name=ImuAO
+[RTOS] SWITCH_IN idx=34 cycles=3995070088 task=5 name=StorageAO
+[RTOS] SWITCH_IN idx=35 cycles=3995074303 task=4 name=ControllerAO
+[RTOS] SWITCH_IN idx=36 cycles=3995076066 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=37 cycles=3995077709 task=2 name=ConsoleAO
+[RTOS] SWITCH_IN idx=38 cycles=3995079539 task=3 name=LedAO
+[RTOS] SWITCH_IN idx=39 cycles=3995081297 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=40 cycles=3995107202 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=41 cycles=3995108900 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=42 cycles=3995307162 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=43 cycles=3995308860 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=44 cycles=3995408195 task=6 name=ImuAO
+[RTOS] SWITCH_IN idx=45 cycles=3995569350 task=5 name=StorageAO
+[RTOS] SWITCH_IN idx=46 cycles=3995573667 task=4 name=ControllerAO
+[RTOS] SWITCH_IN idx=47 cycles=3995575430 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=48 cycles=3995577073 task=2 name=ConsoleAO
+[RTOS] SWITCH_IN idx=49 cycles=3995578940 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=50 cycles=3995707163 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=51 cycles=3995708861 task=8 name=IDLE
+[RTOS] SWITCH_IN idx=52 cycles=3995909143 task=6 name=ImuAO
+[RTOS] SWITCH_IN idx=53 cycles=3996070419 task=5 name=StorageAO
+[RTOS] SWITCH_IN idx=54 cycles=3996074634 task=4 name=ControllerAO
+[RTOS] SWITCH_IN idx=55 cycles=3996076397 task=7 name=CameraAO
+[RTOS] SWITCH_IN idx=56 cycles=3996078040 task=2 name=ConsoleAO
+[RTOS] SWITCH_IN idx=57 cycles=3996079870 task=3 namO
+[RTOS] SWITCH_IN idx=95 cycles=3998077709 task=2 name=ConsoleAO
+[RTOS] 160 entries remain; run 'rtos trace dump 96' to cleAO
+[RTOS] 160 entries remain; run 'rtos trace dump 96' to cleAO
+[RTOS] 160 entries remain; run 'rtos trace dump 96' to continue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> ontinue.
+IR> 

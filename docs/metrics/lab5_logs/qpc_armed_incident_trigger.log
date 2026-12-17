@@ -1,0 +1,38 @@
+
+IR> status
+[STATUS] state=DISARMED startup=PASS uptime_ms=367232
+[STATUS] config_mode=CARGO sealed=0 generation=17 save=OK bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> 
+IR> status
+[STATUS] state=ARMED startup=PASS uptime_ms=370532
+[STATUS] config_mode=CARGO sealed=0 generation=17 save=OK bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> journal 5
+[JOURNAL] ready=1 free=7791 pending=0
+[JOURNAL] records_returned=5 (newest first; requested=5)
+[JOURNAL RECORD] id=29 type=SHOCK mode=CARGO tick_ms=370010 value=3862 threshold=2500
+[JOURNAL RECORD] id=28 type=SHOCK mode=CARGO tick_ms=369485 value=3958 threshold=2500
+[JOURNAL RECORD] id=27 type=SHOCK mode=CARGO tick_ms=368945 value=5421 threshold=2500
+[JOURNAL RECORD] id=26 type=TEMPERATURE mode=CARGO tick_ms=62199 value=36530 threshold=26000
+[JOURNAL RECORD] id=25 type=SHOCK mode=CARGO tick_ms=84808 value=3510 threshold=2500
+IR> IR> qstat
+[QSTAT] pools_min_free small=11 medium=7 large=15
+[QSTAT] ao=HealthAO     prio=1 queue_free=16
+[QSTAT] ao=LedAO        prio=2 queue_free=15
+[QSTAT] ao=ConsoleAO    prio=3 queue_free=32
+[QSTAT] ao=CameraAO     prio=4 queue_free=48
+[QSTAT] ao=ControllerAO prio=5 queue_free=24
+[QSTAT] ao=StorageAO    prio=6 queue_free=32
+[QSTAT] ao=ImuAO        prio=7 queue_free=24
+IR> metrics events
+[METRICS] events queued=8 dropped=0
+[METRIC_EVENT] t_us=364515012 id=button_press arg=0
+[METRIC_EVENT] t_us=364515026 id=state_change arg=1
+[METRIC_EVENT] t_us=366224965 id=incident_count arg=1
+[METRIC_EVENT] t_us=366764968 id=incident_count arg=2
+[METRIC_EVENT] t_us=367289968 id=incident_count arg=3
+[METRIC_EVENT] t_us=367814964 id=incident_count arg=4
+[METRIC_EVENT] t_us=367828075 id=scheduler_missed task=config missed=2
+[METRIC_EVENT] t_us=367828090 id=scheduler_missed task=journal missed=2
+IR> 

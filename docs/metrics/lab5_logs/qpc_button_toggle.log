@@ -1,0 +1,6 @@
+
+IR> metrics events
+[METRICS] events queued=2 dropped=0
+[METRIC_EVENT] t_us=977049621 id=button_press arg=0
+[METRIC_EVENT] t_us=977049634 id=state_change arg=1
+IR> 

@@ -43,6 +43,7 @@ Thumbs.db
 
 # Логи налагодження та запису
 *.log
+!docs/metrics/lab5_logs/*.log
 build/
 firmware/build/
 *.elf

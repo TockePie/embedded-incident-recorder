@@ -1,0 +1,26 @@
+
+IR> status
+[STATUS] state=DISARMED startup=PASS uptime_ms=5243
+[STATUS] config_mode=CARGO sealed=0 generation=17 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> config mode site
+OK: configuration save started; wait for completion.
+IR> conIR> fig
+[CONFIG] mode=CARGO sealed=NO generation=17 save=IN_PROGRESS
+[CONFIG] CARGO shock_mg=2500 tilt_deg=45 temp_min_c=15 temp_max_c=26
+[CONFIG] SITE vibration_rms_mg=100 temp_min_c=15 temp_max_c=26
+IR> IR> status
+[STATUS] state=DISARMED startup=PASS uptime_ms=5293
+[STATUS] config_mode=CARGO sealed=0 generation=17 save=IN_PROGRESS bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> config mode cargo
+ERR: configuration save is already in progress.
+IR> config
+[CONFIG] mode=CARGO sealed=NO generation=17 save=IN_PROGRESS
+[CONFIG] CARGO shock_mg=2500 tilt_deg=45 temp_min_c=15 temp_max_c=26
+[CONFIG] SITE vibration_rms_mg=100 temp_min_c=15 temp_max_c=26
+IR> IR> IR> [2K[CONFIG] persistent save complete; new generation active.
+IR> metrics events
+[METRICS] events queued=0 dropped=0
+[METRICS] event queue is empty.
+IR> 

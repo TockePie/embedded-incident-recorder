@@ -1,0 +1,8 @@
+
+IR> status
+[STATUS] state=DISARMED startup=PASS uptime_ms=680883
+[STATUS] config_mode=CARGO sealed=0 generation=17 save=OK bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> seal ***********
+
+FATAL QP/C error in qf_port:630

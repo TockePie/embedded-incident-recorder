@@ -1,0 +1,32 @@
+
+IR> status
+[STATUS] state=ARMED startup=PASS uptime_ms=127762
+[STATUS] config_mode=CARGO sealed=0 generation=16 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> config cargo shock 2500
+ERR: configuration can only be changed in DISARMED.
+IR> IR> config
+[CONFIG] mode=CARGO sealed=NO generation=16 save=IDLE
+[CONFIG] CARGO shock_mg=2500 tilt_deg=45 temp_min_c=15 temp_max_c=26
+[CONFIG] SITE vibration_rms_mg=100 temp_min_c=15 temp_max_c=26
+IR> IR> 
+IR> status
+[STATUS] state=DISARMED startup=PASS uptime_ms=130269
+[STATUS] config_mode=CARGO sealed=0 generation=16 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> config cargo shock 2500
+OK: configuration save started; wait for completion.
+IR> config
+[CONFIG] mode=CARGO sealed=NO generation=16 save=IN_PROGRESS
+[CONFIG] CARGO shock_mg=2500 tilt_deg=45 temp_min_c=15 temp_max_c=26
+[CONFIG] SITE vibration_rms_mg=100 temp_min_c=15 temp_max_c=26
+IR> IR> IR> metrics events
+[METRICS] events queued=6 dropped=0
+[METRIC_EVENT] t_us=9460851 id=scheduler_missed task=config missed=1
+[METRIC_EVENT] t_us=9460865 id=scheduler_missed task=journal missed=1
+[METRIC_EVENT] t_us=124965011 id=button_press arg=0
+[METRIC_EVENT] t_us=124965024 id=state_change arg=1
+[METRIC_EVENT] t_us=127205022 id=button_press arg=1
+[METRIC_EVENT] t_us=127205035 id=state_change arg=65536
+IR> [2K[CONFIG] persistent save complete; new generation active.
+IR> 

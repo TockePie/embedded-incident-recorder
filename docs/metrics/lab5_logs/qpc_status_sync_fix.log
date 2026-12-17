@@ -1,0 +1,24 @@
+
+IR> status
+[STATUS] state=DISARMED startup=PASS uptime_ms=3278
+[STATUS] config_mode=CARGO sealed=0 generation=16 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> 
+IR> status
+[STATUS] state=ARMED startup=PASS uptime_ms=5582
+[STATUS] config_mode=CARGO sealed=0 generation=16 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> metrics events
+[METRICS] events queued=2 dropped=0
+[METRIC_EVENT] t_us=2705263 id=button_press arg=0
+[METRIC_EVENT] t_us=2705276 id=state_change arg=1
+IR> 
+IR> status
+[STATUS] state=DISARMED startup=PASS uptime_ms=7985
+[STATUS] config_mode=CARGO sealed=0 generation=16 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> metrics events
+[METRICS] events queued=2 dropped=0
+[METRIC_EVENT] t_us=4620281 id=button_press arg=1
+[METRIC_EVENT] t_us=4620293 id=state_change arg=65536
+IR> 

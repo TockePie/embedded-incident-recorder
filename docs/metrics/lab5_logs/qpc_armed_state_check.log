@@ -1,0 +1,21 @@
+
+IR> config
+[CONFIG] mode=CARGO sealed=NO generation=16 save=OK
+[CONFIG] CARGO shock_mg=2500 tilt_deg=45 temp_min_c=15 temp_max_c=26
+[CONFIG] SITE vibration_rms_mg=100 temp_min_c=15 temp_max_c=26
+IR> phIR> oto status
+[PHOTO STATUS] storage=READY scanned=1839 occupied=90 free=1830 photos=9 index=9 release_pending=0 next=0x0DA000 io_errors=0
+[PHOTO STATUS] camera=READY mode=160x120 frame_bytes=38400 queue=0 active_event=0
+[PHOTO COUNTERS] observed=0 stored=0 cooldown=0 camera_unavailable=0 capture_failed=0 storage_skipped=0 queue_dropped=0
+IR> IR> memory
+[MEMORY] FLASH used=121424 capacity=524288 free=402864 bytes
+[MEMORY] RAM data=120 bss=98844 static=98968 capacity=131072 free_after_static=32104 bytes
+[MEMORY] HEAP current=0 peak=0 capacity_to_stack_limit=31080 min_reserve=512 sbrk_calls=0 failed=0 bytes
+[MEMORY] STACK peak_used=768 reserved=1024 free_watermark=256 bytes paint=VALID
+[MEMORY] stack watermark covers linker _Min_Stack_Size only; Flash is internal MCU Flash (external W25Q64 excluded).
+IR> 
+IR> metrics events
+[METRICS] events queued=2 dropped=0
+[METRIC_EVENT] t_us=958629629 id=button_press arg=1
+[METRIC_EVENT] t_us=958629641 id=state_change arg=65536
+IR> 

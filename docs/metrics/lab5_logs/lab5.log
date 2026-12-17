@@ -1,0 +1,96 @@
+=== CMD: status ===
+status
+[STATUS] state=DISARMED startup=PASS uptime_ms=5962
+[STATUS] config_mode=CARGO sealed=0 generation=12 save=IDLE bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR>
+=== CMD: journal 5 ===
+journal 5
+[JOURNAL] ready=1 free=7794 pending=0
+[JOURNAL] records_returned=5 (newest first; requested=5)
+[JOURNAL RECORD] id=26 type=TEMPERATURE mode=CARGO tick_ms=62199 value=36530 threshold=26000
+[JOURNAL RECORD] id=25 type=SHOCK mode=CARGO tick_ms=84808 value=3510 threshold=2500
+[JOURNAL RECORD] id=24 type=TEMPERATURE mode=CARGO tick_ms=12024 value=36530 threshold=26000
+[JOURNAL RECORD] id=23 type=SHOCK mode=CARGO tick_ms=9869 value=3239 threshold=2500
+[JOURNAL RECORD] id=22 type=SHOCK mode=CARGO tick_ms=9264 value=3154 threshold=2500
+IR> IR>
+=== CMD: qstat ===
+qstat
+[QSTAT] pools_min_free small=12 medium=8 large=15
+[QSTAT] ao=HealthAO     prio=1 queue_free=16
+[QSTAT] ao=LedAO        prio=2 queue_free=16
+[QSTAT] ao=ConsoleAO    prio=3 queue_free=25
+[QSTAT] ao=CameraAO     prio=4 queue_free=48
+[QSTAT] ao=ControllerAO prio=5 queue_free=24
+[QSTAT] ao=StorageAO    prio=6 queue_free=32
+[QSTAT] ao=ImuAO        prio=7 queue_free=24
+IR>
+=== CMD: rtos tasks ===
+rtos tasks
+[RTOS] TASKS count=9 core_hz=100000000 total_cycles=1347072162 sum_task_cycles=1346981736
+[RTOS] TASK name=ConsoleAO num=2 prio=3 state=X run_cycles=4900760 run_us=49007 share=0.3%
+[RTOS] TASK name=LedAO num=3 prio=2 state=R run_cycles=2257034 run_us=22570 share=0.1%
+[RTOS] TASK name=IDLE num=8 prio=0 state=R run_cycles=816427826 run_us=8164278 share=60.6%
+[RTOS] TASK name=Tmr Svc num=9 prio=2 state=B run_cycles=1097 run_us=10 share=0.0%
+[RTOS] TASK name=HealthAO num=1 prio=1 state=B run_cycles=329409 run_us=3294 share=0.0%
+[RTOS] TASK name=ImuAO num=6 prio=7 state=B run_cycles=447858499 run_us=4478584 share=33.2%
+[RTOS] TASK name=StorageAO num=5 prio=6 state=B run_cycles=59929100 run_us=599291 share=4.4%
+[RTOS] TASK name=ControllerAO num=4 prio=5 state=B run_cycles=4579836 run_us=45798 share=0.3%
+[RTOS] TASK name=CameraAO num=7 prio=4 state=R run_cycles=10698175 run_us=106981 share=0.7%
+[RTOS] share is the part of the summed task CPU time (IDLE = free CPU); take two snapshots and subtract them for one scenario.
+IR>
+=== CMD: rtos stacks ===
+rtos stacks
+[RTOS] STACK task=ConsoleAO size_words=1024 free_min_words=603 used_max_words=421 used_max_bytes=1684
+[RTOS] STACK task=IDLE size_words=128 free_min_words=116 used_max_words=12 used_max_bytes=48
+[RTOS] STACK task=Tmr Svc size_words=256 free_min_words=227 used_max_words=29 used_max_bytes=116
+[RTOS] STACK task=HealthAO size_words=384 free_min_words=345 used_max_words=39 used_max_bytes=156
+[RTOS] STACK task=LedAO size_words=256 free_min_words=219 used_max_words=37 used_max_bytes=148
+[RTOS] STACK task=ImuAO size_words=384 free_min_words=258 used_max_words=126 used_max_bytes=504
+[RTOS] STACK task=StorageAO size_words=1024 free_min_words=562 used_max_words=462 used_max_bytes=1848
+[RTOS] STACK task=ControllerAO size_words=384 free_min_words=347 used_max_words=37 used_max_bytes=148
+[RTOS] STACK task=CameraAO size_words=384 free_min_words=347 used_max_words=37 used_max_bytes=148
+[RTOS] free_min is the high-water mark since boot; run it after the worst-case scenario. MSP stack: see 'memory'.
+IR>
+=== CMD: rtos heap ===
+rtos heap
+[RTOS] HEAP total=32768 free=0 min_ever_free=0 used_peak=32768
+[RTOS] the OS heap array is part of .bss, so it is already included in 'memory' static RAM.
+IR>
+=== CMD: rtos cost ===
+rtos cost
+[RTOS] CLOCK core_hz=100000000 tick_hz=1000
+[RTOS] TICK n=23561 min_cycles=356 avg_cycles=909 max_cycles=3115 total_cycles=21435450 overhead_ppm=9090
+[RTOS] SWITCH n=44939 gap_min_cycles=246 gap_avg_cycles=827 gap_max_cycles=24802579 gap_total_cycles=37169520
+[RTOS] TICK = xPortSysTickHandler only (no exception entry/exit). SWITCH gap = vTaskSwitchContext only (no PendSV register save/restore).
+IR>
+=== CMD: metrics ===
+metrics
+[METRICS] measured_work_load current=0.0% average=0.0% max=0.0% windows=0
+[METRICS] loop count=0 min_us=0 avg_us=0 max_us=0
+[METRICS] button               n=0 min_us=0 avg_us=0 max_us=0 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] state_manager        n=0 min_us=0 avg_us=0 max_us=0 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] led                  n=0 min_us=0 avg_us=0 max_us=0 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] cli                  n=0 min_us=0 avg_us=0 max_us=0 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] config               n=5399 min_us=2 avg_us=2 max_us=3 jitter_n=5398 jitter_min=-4966 jitter_avg=0 jitter_max=16430 missed=4
+[METRICS] journal              n=5400 min_us=5 avg_us=93 max_us=10850 jitter_n=5399 jitter_min=-4968 jitter_avg=0 jitter_max=16432 missed=4
+[METRICS] health_monitor       n=0 min_us=0 avg_us=0 max_us=0 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] foreground_camera    n=0 min_us=0 avg_us=0 max_us=0 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] foreground_imu       n=5400 min_us=1567 avg_us=1567 max_us=1570 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] foreground_detector  n=5400 min_us=1 avg_us=1 max_us=2 jitter_n=0 jitter_min=0 jitter_avg=0 jitter_max=0 missed=0
+[METRICS] load sums measured work regions; it is not full hardware CPU utilization.
+IR>
+=== CMD: metrics imu ===
+metrics imu
+[METRICS] imu_sample n=6091 period_ms=5 min_us=4986 avg_us=4999 max_us=5013 missed=0 first_sample_ms=2975
+[METRICS] imu_sample_jitter jitter_min=-14 jitter_avg=-1 jitter_max=13
+[METRICS] dwt_anomalies=0
+IR>
+=== CMD: memory ===
+memory
+[MEMORY] FLASH used=121424 capacity=524288 free=402864 bytes
+[MEMORY] RAM data=120 bss=98844 static=98968 capacity=131072 free_after_static=32104 bytes
+[MEMORY] HEAP current=0 peak=0 capacity_to_stack_limit=31080 min_reserve=512 sbrk_calls=0 failed=0 bytes
+[MEMORY] STACK peak_used=768 reserved=1024 free_watermark=256 bytes paint=VALID
+[MEMORY] stack watermark covers linker _Min_Stack_Size only; Flash is internal MCU Flash (external W25Q64 excluded).
+IR>

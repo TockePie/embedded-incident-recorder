@@ -1,0 +1,32 @@
+
+IR> qstat
+[QSTAT] pools_min_free small=12 medium=7 large=15
+[QSTAT] ao=HealthAO     prio=1 queue_free=16
+[QSTAT] ao=LedAO        prio=2 queue_free=16
+[QSTAT] ao=ConsoleAO    prio=3 queue_free=30
+[QSTAT] ao=CameraAO     prio=4 queue_free=48
+[QSTAT] ao=ControllerAO prio=5 queue_free=24
+[QSTAT] ao=StorageAO    prio=6 queue_free=32
+[QSTAT] ao=ImuAO        prio=7 queue_free=24
+IR> rtos locks
+[RTOS] LOCK name=flash holds=0 hold_max_us=0 hold_avg_us=0
+[RTOS] LOCK name=diag_uart holds=0 hold_max_us=0 hold_avg_us=0
+[RTOS] LOCK name=state holds=0 hold_max_us=0 hold_avg_us=0
+[RTOS] wait = time from asking for the lock to getting it (inversion shows here); hold = time the owner keeps it.
+IR> 
+IR> metrics events
+[METRICS] events queued=4 dropped=0
+[METRIC_EVENT] t_us=1236844613 id=button_press arg=0
+[METRIC_EVENT] t_us=1236844626 id=state_change arg=1
+[METRIC_EVENT] t_us=1239294623 id=button_press arg=1
+[METRIC_EVENT] t_us=1239294635 id=state_change arg=65536
+IR> qstat
+[QSTAT] pools_min_free small=12 medium=7 large=15
+[QSTAT] ao=HealthAO     prio=1 queue_free=16
+[QSTAT] ao=LedAO        prio=2 queue_free=16
+[QSTAT] ao=ConsoleAO    prio=3 queue_free=31
+[QSTAT] ao=CameraAO     prio=4 queue_free=48
+[QSTAT] ao=ControllerAO prio=5 queue_free=24
+[QSTAT] ao=StorageAO    prio=6 queue_free=32
+[QSTAT] ao=ImuAO        prio=7 queue_free=24
+IR> 

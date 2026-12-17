@@ -1,0 +1,53 @@
+
+IR> rtos stacks
+[RTOS] STACK task=ConsoleAO size_words=1024 free_min_words=648 used_max_words=376 used_max_bytes=1504
+[RTOS] STACK task=IDLE size_words=128 free_min_words=116 used_max_words=12 used_max_bytes=48
+[RTOS] STACK task=Tmr Svc size_words=256 free_min_words=227 used_max_words=29 used_max_bytes=116
+[RTOS] STACK task=HealthAO size_words=384 free_min_words=345 used_max_words=39 used_max_bytes=156
+[RTOS] STACK task=LedAO size_words=256 free_min_words=211 used_max_words=45 used_max_bytes=180
+[RTOS] STACK task=ImuAO size_words=384 free_min_words=258 used_max_words=126 used_max_bytes=504
+[RTOS] STACK task=StorageAO size_words=1024 free_min_words=756 used_max_words=268 used_max_bytes=1072
+[RTOS] STACK task=ControllerAO size_words=384 free_min_words=311 used_max_words=73 used_max_bytes=292
+[RTOS] STACK task=CameraAO size_words=384 free_min_words=347 used_max_words=37 used_max_bytes=148
+[RTOS] free_min is the high-water mark since boot; run it after the worst-case scenario. MSP stack: see 'memory'.
+IR> rtos heap
+[RTOS] HEAP total=32768 free=0 min_ever_free=0 used_peak=32768
+[RTOS] the OS heap array is part of .bss, so it is already included in 'memory' static RAM.
+IR> rtos cost
+[RTOS] CLOCK core_hz=100000000 tick_hz=1000
+[RTOS] TICK n=234816 min_cycles=356 avg_cycles=909 max_cycles=3445 total_cycles=213655583 overhead_ppm=9090
+[RTOS] SWITCH n=448580 gap_min_cycles=239 gap_avg_cycles=330 gap_max_cycles=24833848 gap_total_cycles=148292226
+[RTOS] TICK = xPortSysTickHandler only (no exception entry/exit). SWITCH gap = vTaskSwitchContext only (no PendSV register save/restore).
+IR> memory test
+[MEMORY_TEST] result=0x00000007 layout=PASS stack_paint=PASS heap_accounting=PASS
+IR> 
+IR> status
+[STATUS] state=ARMED startup=PASS uptime_ms=240942
+[STATUS] config_mode=CARGO sealed=0 generation=17 save=OK bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> journal 5
+[JOURNAL] ready=1 free=7794 pending=0
+[JOURNAL] records_returned=5 (newest first; requested=5)
+[JOURNAL RECORD] id=26 type=TEMPERATURE mode=CARGO tick_ms=62199 value=36530 threshold=26000
+[JOURNAL RECORD] id=25 type=SHOCK mode=CARGO tick_ms=84808 value=3510 threshold=2500
+[JOURNAL RECORD] id=24 type=TEMPERATURE mode=CARGO tick_ms=12024 value=36530 threshold=26000
+[JOURNAL RECORD] id=23 type=SHOCK mode=CARGO tick_ms=9869 value=3239 threshold=2500
+[JOURNAL RECORD] id=22 type=SHOCK mode=CARGO tick_ms=9264 value=3154 threshold=2500
+IR> IR> photos 5
+ERR: photo listing is available only in DISARMED.
+IR> qstat
+[QSTAT] pools_min_free small=12 medium=7 large=15
+[QSTAT] ao=HealthAO     prio=1 queue_free=16
+[QSTAT] ao=LedAO        prio=2 queue_free=15
+[QSTAT] ao=ConsoleAO    prio=3 queue_free=31
+[QSTAT] ao=CameraAO     prio=4 queue_free=48
+[QSTAT] ao=ControllerAO prio=5 queue_free=24
+[QSTAT] ao=StorageAO    prio=6 queue_free=32
+[QSTAT] ao=ImuAO        prio=7 queue_free=24
+IR> IR> metrics events
+[METRICS] events queued=4 dropped=0
+[METRIC_EVENT] t_us=237290017 id=button_press arg=0
+[METRIC_EVENT] t_us=237290030 id=state_change arg=1
+[METRIC_EVENT] t_us=238240511 id=scheduler_missed task=config missed=3
+[METRIC_EVENT] t_us=238240524 id=scheduler_missed task=journal missed=3
+IR> 

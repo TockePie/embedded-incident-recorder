@@ -1,0 +1,26 @@
+
+IR> status
+[STATUS] state=ARMED startup=PASS uptime_ms=451072
+[STATUS] config_mode=CARGO sealed=0 generation=17 save=OK bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> seal ***********
+ERR: seal/unseal is allowed only in DISARMED.
+IR> IR> status
+[STATUS] state=ARMED startup=PASS uptime_ms=451075
+[STATUS] config_mode=CARGO sealed=0 generation=17 save=OK bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> config cargo shock 2500
+ERR: configuration can only be changed in DISARMED.
+IR> erase configIR>  *********
+ERR: erase is allowed only in DISARMED.
+IR> unseal ***********
+ERR: seal/unseal is allowed only in DISARMED.
+IR> status
+[STATUS] state=ARMED startup=PASS uptime_ms=451122
+[STATUS] config_mode=CARGO sealed=0 generation=17 save=OK bad_password=0
+[STATUS] rx_overflow=0 tx_drop=0 tx_queue_overflow=0 tx_start_error=0 rx_restart_error=0
+IR> IR> IR> metrics events
+[METRICS] events queued=2 dropped=0
+[METRIC_EVENT] t_us=368314965 id=incident_count arg=5
+[METRIC_EVENT] t_us=368924968 id=incident_count arg=6
+IR> 
